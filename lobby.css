@@ -97,7 +97,7 @@ h1{margin:0;font-size:clamp(2rem,9.5vw,2.6rem);color:var(--green-d);letter-spaci
 .stone-b{background:radial-gradient(circle at 35% 30%,#666,#111);left:8px;top:8px}
 .stone-w{background:radial-gradient(circle at 35% 30%,#fff,#cfcabb);right:8px;bottom:8px;border:1px solid #b9b2a0}
 
-.info{flex:1;display:flex;flex-direction:column;gap:3px}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .g-title{font-size:1.35rem;font-weight:bold;color:var(--green-d)}
 .g-sub{font-size:.85rem;color:var(--red)}
 .g-desc{font-size:.85rem;color:#8a7a5e}
@@ -107,7 +107,7 @@ h1{margin:0;font-size:clamp(2rem,9.5vw,2.6rem);color:var(--green-d);letter-spaci
 footer{font-size:.85rem;color:#a59578;margin-top:4px}
 
 /* ===== 注音(字右側直排) ===== */
-.nb{white-space:nowrap}
+.nb{display:inline-block;white-space:nowrap}
 .zc{position:relative;display:inline-block;padding-right:.7em}
 .zb{
   position:absolute;right:.34em;top:50%;transform:translateY(-50%);

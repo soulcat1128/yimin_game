@@ -61,8 +61,11 @@ let AC = null;
 let noiseBuf = null;
 
 function ensureAudio() {
-  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-  if (AC.state === "suspended") AC.resume();
+  // 音效系統不可用時(舊瀏覽器/受限環境)靜音繼續,不能擋住遊戲
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+  } catch (e) { AC = null; }
 }
 
 function getNoise() {
@@ -77,6 +80,7 @@ function getNoise() {
 
 // 落子「喀」聲
 function playClack() {
+  if (!AC) return;
   const t = AC.currentTime;
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = "triangle";
@@ -99,6 +103,7 @@ function playClack() {
 
 // 找到氣的「叮」聲
 function playDing() {
+  if (!AC) return;
   const t = AC.currentTime;
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = "sine"; o.frequency.value = 987.77;
@@ -111,6 +116,7 @@ function playDing() {
 
 // 提子音效：上揚兩音 + 「咻」
 function playCapture() {
+  if (!AC) return;
   [659.25, 880].forEach((f, i) => {
     const t = AC.currentTime + i * 0.1;
     const o = AC.createOscillator(), g = AC.createGain();
@@ -124,6 +130,7 @@ function playCapture() {
 }
 
 function playBoop() {
+  if (!AC) return;
   const t = AC.currentTime;
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = "sine";
@@ -137,6 +144,7 @@ function playBoop() {
 }
 
 function playWin() {
+  if (!AC) return;
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
     const t = AC.currentTime + i * 0.13;
     const o = AC.createOscillator(), g = AC.createGain();

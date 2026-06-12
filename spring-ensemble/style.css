@@ -134,7 +134,7 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:
 #avatar{flex:0 0 70px}
 #avatar svg,#avatar img{width:70px;height:auto;display:block}
 .bubble{
-  flex:1;background:#fff;border:2.5px solid var(--gold);
+  flex:1;min-width:0;background:#fff;border:2.5px solid var(--gold);
   border-radius:18px;padding:14px;
   font-size:1.22rem;line-height:1.8;
   position:relative;min-height:3em;
@@ -228,7 +228,9 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:
 }
 
 /* ===== 注音(字右側直排,台灣課本式) ===== */
-.nb{white-space:nowrap}   /* 字+標點黏在一起,標點不落行首 */
+/* 字+標點黏成一塊(inline-block 內部不換行,區塊之間
+   在所有瀏覽器(含 iOS WebKit)都能正常換行) */
+.nb{display:inline-block;white-space:nowrap}
 .zc{
   position:relative;
   display:inline-block;

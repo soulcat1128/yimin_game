@@ -70,8 +70,11 @@ let noiseBuf = null;
 const ksCache = {};
 
 function ensureAudio() {
-  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-  if (AC.state === "suspended") AC.resume();
+  // 音效系統不可用時(舊瀏覽器/受限環境)靜音繼續,不能擋住遊戲
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+  } catch (e) { AC = null; }
 }
 
 function getNoise() {
@@ -108,6 +111,7 @@ function ksBuffer(freq, dur, damp) {
 }
 
 function playGu(when = 0) {
+  if (!AC) return;
   const t = AC.currentTime + when;
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = "sine";
@@ -129,6 +133,7 @@ function playGu(when = 0) {
 }
 
 function playQin(when = 0) {
+  if (!AC) return;
   const t = AC.currentTime + when;
   const s = AC.createBufferSource();
   s.buffer = ksBuffer(146.83, 2.0, 0.998);   // D3,餘韻長、柔和
@@ -139,6 +144,7 @@ function playQin(when = 0) {
 }
 
 function playPipa(when = 0) {
+  if (!AC) return;
   const t = AC.currentTime + when;
   const s = AC.createBufferSource();
   s.buffer = ksBuffer(440, 0.8, 0.991);      // A4,短促明亮
@@ -148,6 +154,7 @@ function playPipa(when = 0) {
 }
 
 function playDizi(when = 0) {
+  if (!AC) return;
   const t = AC.currentTime + when;
   const dur = 0.75;
   const o = AC.createOscillator(); o.type = "triangle";
@@ -179,6 +186,7 @@ function playInst(id, when = 0) { PLAY[id](when); }
 
 // 答錯時的溫和提示音
 function playBoop() {
+  if (!AC) return;
   const t = AC.currentTime;
   const o = AC.createOscillator(), g = AC.createGain();
   o.type = "sine";
@@ -193,6 +201,7 @@ function playBoop() {
 
 // 過關小樂句
 function playWin() {
+  if (!AC) return;
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
     const t = AC.currentTime + i * 0.13;
     const o = AC.createOscillator(), g = AC.createGain();
