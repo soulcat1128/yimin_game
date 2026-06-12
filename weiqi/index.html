@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efdf">
+<title>黑白棋思：小曉的圍棋任務</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23b64532'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='58' fill='%23f7e8d8' font-family='serif'%3E%E6%A3%8B%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="petals" aria-hidden="true"></div>
+
+<div id="app">
+  <header id="hud" class="hidden">
+    <div id="hud-title"></div>
+    <div class="dots">
+      <span class="dot" data-l="1">一</span>
+      <span class="dot" data-l="2">二</span>
+      <span class="dot" data-l="3">三</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- 開始畫面 -->
+    <section id="screen-start" class="screen active">
+      <svg class="blossom" viewBox="0 0 220 80" aria-hidden="true">
+        <path d="M0 62 Q70 34 130 28 Q175 24 220 8" stroke="#8a6a45" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M92 34 Q104 18 122 14" stroke="#8a6a45" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <g transform="translate(60,42)"><g class="flower">
+          <circle r="6" cx="0" cy="-7" fill="#f4b8c1"/><circle r="6" cx="7" cy="-2" fill="#f4b8c1"/>
+          <circle r="6" cx="4" cy="6" fill="#f4b8c1"/><circle r="6" cx="-4" cy="6" fill="#f4b8c1"/>
+          <circle r="6" cx="-7" cy="-2" fill="#f4b8c1"/><circle r="3.4" fill="#e9c46a"/>
+        </g></g>
+        <g transform="translate(124,12) scale(.85)"><g class="flower">
+          <circle r="6" cx="0" cy="-7" fill="#f7c9d0"/><circle r="6" cx="7" cy="-2" fill="#f7c9d0"/>
+          <circle r="6" cx="4" cy="6" fill="#f7c9d0"/><circle r="6" cx="-4" cy="6" fill="#f7c9d0"/>
+          <circle r="6" cx="-7" cy="-2" fill="#f7c9d0"/><circle r="3.4" fill="#e9c46a"/>
+        </g></g>
+        <g transform="translate(182,20) scale(.7)"><g class="flower">
+          <circle r="6" cx="0" cy="-7" fill="#f4b8c1"/><circle r="6" cx="7" cy="-2" fill="#f4b8c1"/>
+          <circle r="6" cx="4" cy="6" fill="#f4b8c1"/><circle r="6" cx="-4" cy="6" fill="#f4b8c1"/>
+          <circle r="6" cx="-7" cy="-2" fill="#f4b8c1"/><circle r="3.4" fill="#e9c46a"/>
+        </g></g>
+      </svg>
+      <h1 id="title-main"></h1>
+      <div id="title-sub"></div>
+      <p id="intro"></p>
+      <button id="btn-start" class="btn-primary"></button>
+      <a id="btn-home-start" class="btn-link" href="../"></a>
+    </section>
+
+    <!-- 關卡畫面(三關共用) -->
+    <section id="screen-level" class="screen">
+      <div class="bubble-row">
+        <div id="avatar">
+          <svg viewBox="0 0 100 124" aria-label="小曉">
+            <circle cx="26" cy="22" r="13" fill="#5a4232"/>
+            <circle cx="74" cy="22" r="13" fill="#5a4232"/>
+            <circle cx="26" cy="13" r="4.5" fill="#c64a3a"/>
+            <circle cx="74" cy="13" r="4.5" fill="#c64a3a"/>
+            <circle cx="50" cy="38" r="26" fill="#fde9d6"/>
+            <path d="M24 36 Q26 14 50 14 Q74 14 76 36 Q66 26 58 28 Q50 18 42 28 Q34 26 24 36Z" fill="#5a4232"/>
+            <circle cx="40" cy="43" r="3" fill="#3a2c20"/>
+            <circle cx="60" cy="43" r="3" fill="#3a2c20"/>
+            <circle cx="32" cy="51" r="4" fill="#f6c1bb" opacity=".85"/>
+            <circle cx="68" cy="51" r="4" fill="#f6c1bb" opacity=".85"/>
+            <path d="M44 53 Q50 59 56 53" stroke="#b64532" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M30 72 Q50 62 70 72 L82 116 Q50 124 18 116 Z" fill="#f3ecd9"/>
+            <path d="M50 70 L37 88" stroke="#6f9b80" stroke-width="5" stroke-linecap="round"/>
+            <path d="M50 70 L63 88" stroke="#6f9b80" stroke-width="5" stroke-linecap="round"/>
+            <rect x="33" y="92" width="34" height="9" rx="4.5" fill="#c64a3a"/>
+          </svg>
+        </div>
+        <div class="bubble" id="question"></div>
+      </div>
+
+      <div id="round-indicator"></div>
+
+      <div id="board">
+        <svg id="board-lines" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      </div>
+
+      <div id="feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- 結束畫面 -->
+    <section id="screen-end" class="screen">
+      <h2 id="end-title"></h2>
+      <div id="stamp" aria-label="棋思印章">
+        <svg viewBox="0 0 120 120">
+          <rect x="6" y="6" width="108" height="108" rx="18" fill="#b64532"/>
+          <rect x="15" y="15" width="90" height="90" rx="12" fill="none" stroke="#f7e8d8" stroke-width="3"/>
+          <text x="60" y="55" text-anchor="middle" font-size="36" fill="#f7e8d8" font-weight="bold" font-family="serif">棋</text>
+          <text x="60" y="97" text-anchor="middle" font-size="36" fill="#f7e8d8" font-weight="bold" font-family="serif">思</text>
+        </svg>
+      </div>
+      <p id="end-msg"></p>
+      <div class="end-actions">
+        <button id="btn-restart" class="btn-primary"></button>
+        <a id="btn-home" class="btn-secondary" href="../"></a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

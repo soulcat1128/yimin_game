@@ -1,0 +1,121 @@
+:root{
+  --cream:#f6efdf;
+  --green:#5d8a6f;
+  --green-d:#3f6b54;
+  --gold:#c9a45c;
+  --gold-l:#e3d3aa;
+  --red:#b64532;
+  --ink:#4f4030;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+
+body{
+  min-height:100dvh;
+  font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#f6efdf 0%,#eef0e0 55%,#e3ecdd 100%);
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0 0 auto 0;
+  height:34dvh;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 44px,rgba(138,106,69,.16) 44px 48px),
+    repeating-linear-gradient(0deg,transparent 0 44px,rgba(138,106,69,.16) 44px 48px);
+  mask-image:linear-gradient(180deg,#000 55%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);
+  pointer-events:none;
+}
+
+#app{
+  position:relative;
+  max-width:480px;
+  margin:0 auto;
+  min-height:100dvh;
+  display:flex;
+  padding:12px 14px calc(16px + env(safe-area-inset-bottom));
+}
+
+.panel{
+  flex:1;
+  display:flex;flex-direction:column;gap:16px;
+  justify-content:center;text-align:center;
+  background:rgba(255,250,240,.88);
+  border:3px solid var(--gold-l);
+  border-radius:24px;
+  padding:24px 18px;
+  box-shadow:0 6px 18px rgba(95,75,45,.12);
+  animation:fadein .45s ease;
+}
+
+.blossom{width:72%;max-width:280px;margin:0 auto}
+.flower{animation:sway 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+
+h1{margin:0;font-size:clamp(2rem,9.5vw,2.6rem);color:var(--green-d);letter-spacing:.05em}
+#title-sub{font-size:1.25rem;color:var(--red);letter-spacing:.12em}
+#prompt{font-size:1.1rem;margin:2px 0 4px;color:#7a6a50}
+
+.game-card{
+  display:flex;align-items:center;gap:14px;
+  text-align:left;text-decoration:none;color:var(--ink);
+  background:#fffdf6;
+  border:3px solid var(--gold-l);
+  border-radius:20px;
+  padding:14px;
+  transition:transform .12s;
+}
+.game-card:active{transform:scale(.97)}
+
+.thumb{
+  flex:0 0 78px;height:78px;
+  display:flex;align-items:center;justify-content:center;
+  background:#f4eddc;border-radius:16px;
+}
+.thumb img{width:64px;height:64px;object-fit:contain}
+
+/* 圍棋縮圖(純 CSS) */
+.goban{
+  width:60px;height:60px;border-radius:8px;position:relative;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 13px,#a9854f 13px 15px),
+    repeating-linear-gradient(0deg,transparent 0 13px,#a9854f 13px 15px),
+    #e8c98c;
+  border:2px solid #b08d55;
+  overflow:hidden;
+}
+.stone-b,.stone-w{position:absolute;width:20px;height:20px;border-radius:50%}
+.stone-b{background:radial-gradient(circle at 35% 30%,#666,#111);left:8px;top:8px}
+.stone-w{background:radial-gradient(circle at 35% 30%,#fff,#cfcabb);right:8px;bottom:8px;border:1px solid #b9b2a0}
+
+.info{flex:1;display:flex;flex-direction:column;gap:3px}
+.g-title{font-size:1.35rem;font-weight:bold;color:var(--green-d)}
+.g-sub{font-size:.85rem;color:var(--red)}
+.g-desc{font-size:.85rem;color:#8a7a5e}
+
+.arrow{color:var(--gold);font-size:1.1rem}
+
+footer{font-size:.85rem;color:#a59578;margin-top:4px}
+
+/* ===== 注音(字右側直排) ===== */
+.nb{white-space:nowrap}
+.zc{position:relative;display:inline-block;padding-right:.7em}
+.zb{
+  position:absolute;right:.34em;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;
+  color:#a08756;font-weight:normal;
+}
+.zd{font-size:.36em;line-height:.9}
+.zs{
+  writing-mode:vertical-rl;text-orientation:upright;
+  font-size:.36em;line-height:1;letter-spacing:.06em;
+}
+.zt{
+  position:absolute;right:-.8em;top:50%;transform:translateY(-50%);
+  font-size:.42em;
+}
+
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
