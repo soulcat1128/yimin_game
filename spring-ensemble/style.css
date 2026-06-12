@@ -15,12 +15,18 @@
 
 html,body{margin:0;padding:0}
 
+/* 窄螢幕手機整體等比縮小(所有尺寸以 rem 為基準) */
+html{font-size:clamp(12px,4.2vw,16px)}
+
 body{
+  min-height:100vh;   /* 舊瀏覽器備援 */
   min-height:100dvh;
   font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
   color:var(--ink);
   background:linear-gradient(180deg,#f6efdf 0%,#eef0e0 55%,#e3ecdd 100%);
   position:relative;
+  touch-action:manipulation;        /* 取消雙擊縮放延遲 */
+  overscroll-behavior-y:contain;    /* 避免下拉觸發重新整理 */
 }
 
 /* 預設的窗格花紋背景(若提供 bg-room.png 會自動換成圖片) */
@@ -28,7 +34,7 @@ body::before{
   content:"";
   position:fixed;
   inset:0 0 auto 0;
-  height:34dvh;
+  height:34vh;
   background:
     repeating-linear-gradient(90deg,transparent 0 44px,rgba(138,106,69,.16) 44px 48px),
     repeating-linear-gradient(0deg,transparent 0 44px,rgba(138,106,69,.16) 44px 48px);
@@ -43,6 +49,7 @@ body.has-bg::before{display:none}
   position:relative;
   max-width:480px;
   margin:0 auto;
+  min-height:100vh;   /* 舊瀏覽器備援 */
   min-height:100dvh;
   display:flex;
   flex-direction:column;
@@ -163,12 +170,12 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:
 
 #seq-display{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:56px}
 .slot{
-  width:52px;height:52px;border-radius:50%;
+  width:min(13vw,52px);height:min(13vw,52px);border-radius:50%;
   border:3px solid #d8c8a2;background:#fff;
   display:flex;align-items:center;justify-content:center;
   position:relative;transition:transform .15s;
 }
-.slot img{width:38px;height:38px;object-fit:contain}
+.slot img{width:min(9.5vw,38px);height:min(9.5vw,38px);object-fit:contain}
 .slot.lit{border-color:var(--red);transform:scale(1.18);box-shadow:0 0 14px var(--gold)}
 .slot.done{border-color:var(--green);background:#e8f5e9}
 .slot.done::after{
@@ -180,14 +187,14 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:
 
 #rhythm-buttons{display:flex;gap:16px;justify-content:center}
 .rbtn{
-  width:104px;height:118px;border-radius:26px;
+  width:min(27vw,104px);height:min(31vw,118px);border-radius:26px;
   background:#fffdf6;border:3px solid var(--gold-l);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   font-size:1.1rem;color:var(--ink);
   box-shadow:0 4px 0 #e0d3b0;
   transition:transform .1s;
 }
-.rbtn img{width:62px;height:62px;object-fit:contain;pointer-events:none}
+.rbtn img{width:min(16vw,62px);height:min(16vw,62px);object-fit:contain;pointer-events:none}
 .rbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #e0d3b0}
 .rbtn.lit{border-color:var(--red);box-shadow:0 0 16px var(--gold);transform:scale(1.06)}
 .rbtn:disabled{opacity:.85}
@@ -273,9 +280,25 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:
   100%{transform:translateY(112vh) translateX(-10px) rotate(560deg)}
 }
 
-/* 矮螢幕微調 */
-@media (max-height:640px){
-  .card img{width:min(20vw,84px);height:min(20vw,84px)}
+/* 窄螢幕:頂欄縮小避免標題折行 */
+@media (max-width:374px){
+  #hud-title{font-size:.98rem}
+  .dot{width:27px;height:27px;font-size:.85rem}
+  .dots{gap:6px}
+}
+
+/* 矮螢幕微調:減少留白,盡量一屏放下 */
+@media (max-height:740px){
+  .screen.active{gap:10px;padding:14px 12px}
+  .blossom{width:58%}
+  #screen-start.active{gap:12px}
+  .card{padding:8px 6px 6px}
+  .card img{width:min(21vw,86px);height:min(21vw,86px)}
   #intro{line-height:1.8}
-  .rbtn{width:92px;height:104px}
+  #stamp{width:120px}
+}
+@media (max-height:600px){
+  .blossom{display:none}
+  .card img{width:min(17vw,70px);height:min(17vw,70px)}
+  #feedback{min-height:1.8em}
 }

@@ -15,18 +15,24 @@
 
 html,body{margin:0;padding:0}
 
+/* 窄螢幕手機整體等比縮小(所有尺寸以 rem 為基準) */
+html{font-size:clamp(12px,4.2vw,16px)}
+
 body{
+  min-height:100vh;   /* 舊瀏覽器備援 */
   min-height:100dvh;
   font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
   color:var(--ink);
   background:linear-gradient(180deg,#f6efdf 0%,#eef0e0 55%,#e3ecdd 100%);
   position:relative;
+  touch-action:manipulation;        /* 取消雙擊縮放延遲 */
+  overscroll-behavior-y:contain;    /* 避免下拉觸發重新整理 */
 }
 body::before{
   content:"";
   position:fixed;
   inset:0 0 auto 0;
-  height:34dvh;
+  height:34vh;
   background:
     repeating-linear-gradient(90deg,transparent 0 44px,rgba(138,106,69,.16) 44px 48px),
     repeating-linear-gradient(0deg,transparent 0 44px,rgba(138,106,69,.16) 44px 48px);
@@ -39,6 +45,7 @@ body::before{
   position:relative;
   max-width:480px;
   margin:0 auto;
+  min-height:100vh;   /* 舊瀏覽器備援 */
   min-height:100dvh;
   display:flex;
   flex-direction:column;
@@ -145,6 +152,10 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:
   width:min(82vw,350px);
   aspect-ratio:1;
   margin:4px auto;
+}
+/* 舊瀏覽器不支援 aspect-ratio 時,用 padding 撐出正方形高度 */
+#board::after{content:"";display:block;padding-bottom:100%}
+#board{
   background:linear-gradient(160deg,#edd09a,#e0bb79);
   border:3px solid #ad8a52;
   border-radius:14px;
@@ -259,7 +270,24 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;user-select:
   100%{transform:translateY(112vh) translateX(-10px) rotate(560deg)}
 }
 
-@media (max-height:640px){
-  #board{width:min(70vw,300px)}
-  #intro{line-height:1.7}
+/* 窄螢幕:頂欄縮小避免標題折行 */
+@media (max-width:374px){
+  #hud-title{font-size:.98rem}
+  .dot{width:27px;height:27px;font-size:.85rem}
+  .dots{gap:6px}
+}
+
+/* 矮螢幕微調:減少留白,盡量一屏放下 */
+@media (max-height:740px){
+  .screen.active{gap:10px;padding:14px 12px}
+  .blossom{width:58%}
+  #screen-start.active{gap:12px}
+  #board{width:min(74vw,320px)}
+  #intro{line-height:1.8}
+  #stamp{width:120px}
+}
+@media (max-height:600px){
+  .blossom{display:none}
+  #board{width:min(62vw,270px)}
+  #feedback{min-height:1.8em}
 }
