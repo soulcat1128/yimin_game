@@ -1,70 +1,2290 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6efdf">
-<title>漢宮春曉：小遊戲屋</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23b64532'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='58' fill='%23f7e8d8' font-family='serif'%3E%E6%98%A5%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="lobby.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>社子島公共藝術規劃｜島生・生生不息（ISLAND OF LIFE）3D 互動地圖</title>
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    /* =========================================================================
+       1. 基礎重置與全螢幕畫布（乾淨無重複之自包含樣式）
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      cursor: grab;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    #geo-overlay, #pins-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #geo-overlay { z-index: 4; }
+    #pins-overlay { z-index: 10; }
+
+    /* =========================================================================
+       2. 玻璃擬態頂部標題列與右上角篩選控制列
+       ========================================================================= */
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    #top-header {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .brand-card {
+      pointer-events: auto;
+      padding: 10px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .brand-title p {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .top-controls {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-filter-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 14px;
+    }
+
+    .theme-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .theme-btn:hover {
+      background: rgba(51, 65, 85, 0.95);
+    }
+    .theme-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #14b8a6);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 3px 10px rgba(20, 184, 166, 0.35);
+    }
+
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .ctrl-btn:hover {
+      background: rgba(30, 41, 59, 0.94);
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateY(-1px);
+    }
+    .ctrl-btn.active-mode {
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       3. 3D 空間投影地標與發光作品圖釘 (Pins)
+       ========================================================================= */
+    .geo-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+    }
+
+    .geo-river {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(3, 105, 161, 0.85);
+      background: rgba(14, 165, 233, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 3px 14px;
+      border-radius: 99px;
+      backdrop-filter: blur(4px);
+    }
+
+    .geo-spot {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 2px 8px;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(6px);
+    }
+
+    .geo-road {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 2px 8px;
+      border-radius: 6px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .art-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+      z-index: 12;
+    }
+    .art-pin:hover {
+      transform: translate(-50%, -108%) scale(1.08);
+      z-index: 25;
+    }
+    .art-pin.active {
+      transform: translate(-50%, -112%) scale(1.14);
+      z-index: 30;
+    }
+    .pin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+    .pin-code {
+      background: rgba(0, 0, 0, 0.28);
+      padding: 1px 5px;
+      border-radius: 99px;
+      font-family: monospace;
+      font-size: 10px;
+    }
+    .pin-stem {
+      width: 2px;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .pin-dot-wrap {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-pulse {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      animation: pulseRing 2s infinite;
+    }
+    .pin-core {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      z-index: 2;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      75% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    /* =========================================================================
+       4. 右側滑出式作品詳細介紹卡片
+       ========================================================================= */
+    #detail-card {
+      position: fixed;
+      top: 78px;
+      right: 16px;
+      width: 380px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 96px);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 22px 50px rgba(2, 6, 23, 0.42);
+      color: #1e293b;
+      transform: translateX(120%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    #detail-card.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #card-accent-bar {
+      height: 6px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .card-header {
+      padding: 14px 18px 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .theme-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .filename-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    #card-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .card-location-line {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .close-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .card-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preview-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid #cbd5e1;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    #card-real-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    #card-svg-fallback {
+      width: 100%;
+      height: 100%;
+    }
+
+    .preview-file-chip {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .green-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    #fallback-hint-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(245, 158, 11, 0.94);
+      color: #0f172a;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .upload-single-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .upload-single-btn:hover {
+      background: #ffffff;
+    }
+
+    .desc-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .desc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .desc-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.04em;
+    }
+    #card-site-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    #card-description {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #334155;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .meta-box {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 11px;
+    }
+    .meta-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+    .meta-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+
+    .card-footer {
+      padding: 12px 18px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-step-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-step-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* 懸浮提示與底部提示 */
+    #hover-tooltip {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      display: none;
+      white-space: nowrap;
+    }
+
+    #toast-msg {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    #toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      #detail-card {
+        top: auto;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+        max-width: none;
+        height: 68vh;
+      }
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <section class="panel">
-    <svg class="blossom" viewBox="0 0 220 80" aria-hidden="true">
-      <path d="M0 62 Q70 34 130 28 Q175 24 220 8" stroke="#8a6a45" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M92 34 Q104 18 122 14" stroke="#8a6a45" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <g transform="translate(60,42)"><g class="flower">
-        <circle r="6" cx="0" cy="-7" fill="#f4b8c1"/><circle r="6" cx="7" cy="-2" fill="#f4b8c1"/>
-        <circle r="6" cx="4" cy="6" fill="#f4b8c1"/><circle r="6" cx="-4" cy="6" fill="#f4b8c1"/>
-        <circle r="6" cx="-7" cy="-2" fill="#f4b8c1"/><circle r="3.4" fill="#e9c46a"/>
-      </g></g>
-      <g transform="translate(124,12) scale(.85)"><g class="flower">
-        <circle r="6" cx="0" cy="-7" fill="#f7c9d0"/><circle r="6" cx="7" cy="-2" fill="#f7c9d0"/>
-        <circle r="6" cx="4" cy="6" fill="#f7c9d0"/><circle r="6" cx="-4" cy="6" fill="#f7c9d0"/>
-        <circle r="6" cx="-7" cy="-2" fill="#f7c9d0"/><circle r="3.4" fill="#e9c46a"/>
-      </g></g>
-      <g transform="translate(182,20) scale(.7)"><g class="flower">
-        <circle r="6" cx="0" cy="-7" fill="#f4b8c1"/><circle r="6" cx="7" cy="-2" fill="#f4b8c1"/>
-        <circle r="6" cx="4" cy="6" fill="#f4b8c1"/><circle r="6" cx="-4" cy="6" fill="#f4b8c1"/>
-        <circle r="6" cx="-7" cy="-2" fill="#f4b8c1"/><circle r="3.4" fill="#e9c46a"/>
-      </g></g>
-    </svg>
 
-    <h1 id="title-main"></h1>
-    <div id="title-sub"></div>
-    <p id="prompt"></p>
+  <!-- 3D WebGL 畫布容器 -->
+  <div id="canvas-container"></div>
 
-    <a class="game-card" href="spring-ensemble/">
-      <span class="thumb">
-        <img src="spring-ensemble/assets/inst-pipa.png" alt="琵琶">
-      </span>
-      <span class="info">
-        <span class="g-title" data-z="春曉合奏"></span>
-        <span class="g-sub" data-z="小小宮廷樂師"></span>
-        <span class="g-desc" data-z="找樂器、聽聲音、合奏！"></span>
-      </span>
-      <span class="arrow">▶</span>
-    </a>
+  <!-- 2D 投影地理標籤與作品標記圖釘層 -->
+  <div id="geo-overlay"></div>
+  <div id="pins-overlay"></div>
 
-    <a class="game-card" href="weiqi/">
-      <span class="thumb">
-        <span class="goban">
-          <span class="stone-b"></span><span class="stone-w"></span>
-        </span>
-      </span>
-      <span class="info">
-        <span class="g-title" data-z="黑白棋思"></span>
-        <span class="g-sub" data-z="小曉的圍棋任務"></span>
-        <span class="g-desc" data-z="下棋子、找氣、提子！"></span>
-      </span>
-      <span class="arrow">▶</span>
-    </a>
+  <!-- 滑鼠懸停預覽氣泡 -->
+  <div id="hover-tooltip"></div>
 
-    <footer>主題取自明代《漢宮春曉圖》</footer>
+  <!-- 系統訊息提示條 -->
+  <div id="toast-msg"></div>
+
+  <!-- 頂部標題與右上角主題篩選／控制列 -->
+  <header id="top-header">
+    <div class="brand-card glass-dark">
+      <div class="brand-badge">🏝️</div>
+      <div class="brand-title">
+        <h1>社子島公共藝術規劃｜島生・生生不息</h1>
+        <p>ISLAND OF LIFE 3D 實境地理模擬地圖（上北下南・左西右東）｜文發四 112A50015 陳依敏</p>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <div class="top-filter-group glass-dark">
+        <button class="theme-btn active" data-theme="all" onclick="filterTheme('all')">全部 (10)</button>
+        <button class="theme-btn" data-theme="water" onclick="filterTheme('water')">🔵 水之島</button>
+        <button class="theme-btn" data-theme="earth" onclick="filterTheme('earth')">🟤 土之島</button>
+        <button class="theme-btn" data-theme="human" onclick="filterTheme('human')">🔴 人之島</button>
+        <button class="theme-btn" data-theme="future" onclick="filterTheme('future')">🟢 未來之島</button>
+      </div>
+      <button class="ctrl-btn" onclick="resetOverviewCamera()" title="回到全島鳥瞰視角">
+        <span>🗺️</span><span>全島鳥瞰</span>
+      </button>
+      <button class="ctrl-btn" id="btn-day-night" onclick="toggleDayNight()" title="切換日間晴空與黃昏點燈模式">
+        <span id="day-night-icon">☀️</span><span id="day-night-label">日間晴空</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 右側滑出式作品詳細規劃介紹卡片 -->
+  <section id="detail-card">
+    <div id="card-accent-bar"></div>
+    <div class="card-header">
+      <div>
+        <div class="badge-row">
+          <span id="card-theme-badge" class="theme-tag">🔵 一、水之島：與水共生</span>
+        </div>
+        <h2 id="card-title">01《雙河之心》</h2>
+        <div class="card-location-line">
+          <span>📍</span>
+          <span id="card-location">社子島島頭公園觀景空間</span>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeDetailCard()" title="關閉介紹視窗">✕</button>
+    </div>
+
+    <div class="card-body">
+      <div class="preview-frame">
+        <img id="card-real-img" alt="作品對應圖片" />
+        <div id="card-svg-fallback"></div>
+
+        <div id="fallback-hint-badge">概念示意圖</div>
+      </div>
+
+      <div class="desc-panel">
+        <div class="desc-header">
+          <span class="desc-label">作品規劃理念與空間說明</span>
+        </div>
+        <p id="card-description"></p>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <button class="nav-step-btn" onclick="stepArtwork(-1)">← 上一件</button>
+      <span id="card-index-indicator" style="font-size:12px;font-weight:800;color:#475569;">01 / 10</span>
+      <button class="nav-step-btn" onclick="stepArtwork(1)">下一件 →</button>
+    </div>
   </section>
-</div>
 
-<script src="lobby.js"></script>
+  <script>
+    /**
+     * =========================================================================
+     * 1. 社子島 10 座公共藝術作品完整資料庫（完全依照原始 Word 規劃說明文字）
+     *    座標系：上北 (-Z) / 下南 (+Z) / 左西 (-X) / 右東 (+X)
+     * =========================================================================
+     */
+    const THEME_META = {
+      water: {
+        dot: '🔵',
+        name: '一、水之島：與水共生',
+        colorHex: 0x0ea5e9,
+        badgeBg: '#e0f2fe',
+        badgeText: '#0369a1',
+        gradient: 'linear-gradient(90deg, #0284c7, #06b6d4)',
+        pinBg: 'rgba(2, 132, 199, 0.94)'
+      },
+      earth: {
+        dot: '🟤',
+        name: '二、土之島：土地的生命力',
+        colorHex: 0xb45309,
+        badgeBg: '#fef3c7',
+        badgeText: '#92400e',
+        gradient: 'linear-gradient(90deg, #b45309, #d97706)',
+        pinBg: 'rgba(146, 64, 14, 0.94)'
+      },
+      human: {
+        dot: '🔴',
+        name: '三、人之島：聚落的記憶',
+        colorHex: 0xe11d48,
+        badgeBg: '#ffe4e6',
+        badgeText: '#be123c',
+        gradient: 'linear-gradient(90deg, #e11d48, #f43f5e)',
+        pinBg: 'rgba(190, 18, 60, 0.94)'
+      },
+      future: {
+        dot: '🟢',
+        name: '四、未來之島：共同想像家園',
+        colorHex: 0x10b981,
+        badgeBg: '#d1fae5',
+        badgeText: '#065f46',
+        gradient: 'linear-gradient(90deg, #059669, #14b8a6)',
+        pinBg: 'rgba(5, 150, 105, 0.94)'
+      }
+    };
+
+    const ARTWORKS = [
+      {
+        id: 1,
+        code: '01',
+        title: '《雙河之心》',
+        theme: 'water',
+        fileName: '1.jpg',
+        altFileNames: ['1.png'],
+        location: '社子島島頭公園觀景空間',
+        description: '設置於島頭兩河交會附近，以雙河匯流及潮汐往返為造型意象，作為全島公共藝術的主要地標。',
+        pos: { x: -45, y: 1.2, z: -12.2 },
+        camOffset: { x: -16, y: 14, z: 18 }
+      },
+      {
+        id: 2,
+        code: '02',
+        title: '《候鳥之風》',
+        theme: 'water',
+        fileName: '2.jpg',
+        altFileNames: ['2.png'],
+        location: '社子島濕地解說小築周邊',
+        description: '以約15至30隻飛翔的水鳥，高低錯落排列，形成隨風擺動的鳥群地景，呼應濕地生態。',
+        pos: { x: 18, y: 1.15, z: -21 },
+        camOffset: { x: 14, y: 13, z: -16 }
+      },
+      {
+        id: 3,
+        code: '03',
+        title: '《水的記憶刻度》',
+        theme: 'water',
+        fileName: '3.jpg',
+        altFileNames: ['3.png'],
+        location: '淡水河側堤頂步道休憩區',
+        description: '以立柱標示經查證的歷史淹水高度，刻印年份、水位及居民故事，保存地方水患記憶。',
+        pos: { x: -22, y: 1.2, z: 1.2 },
+        camOffset: { x: -18, y: 12, z: 15 }
+      },
+      {
+        id: 4,
+        code: '04',
+        title: '《潮間帶的鄰居》',
+        theme: 'water',
+        fileName: '4.jpg',
+        altFileNames: ['4.png'],
+        location: '社子島濕地既有生態導覽步道',
+        description: '將招潮蟹、彈塗魚、水鳥足跡等元素藏在步道、欄杆及座椅旁，讓孩子透過尋找作品的過程認識濕地生態。',
+        pos: { x: -24, y: 1.15, z: -13 },
+        camOffset: { x: -12, y: 12, z: -16 }
+      },
+      {
+        id: 5,
+        code: '05',
+        title: '《島嶼菜園》',
+        theme: 'earth',
+        fileName: '5.jpg',
+        altFileNames: ['5.png'],
+        location: '島內既有農田',
+        description: '整合菜畦、棚架、灌溉水路及休憩座椅，打造兼具藝術美感、實際耕作及食農教育功能的社區農園。',
+        pos: { x: -13, y: 1.1, z: -9 },
+        camOffset: { x: -12, y: 13, z: 14 }
+      },
+      {
+        id: 6,
+        code: '06',
+        title: '《農具與生活》',
+        theme: 'earth',
+        fileName: '6.jpg',
+        altFileNames: ['6.png'],
+        location: '農田旁休憩空間',
+        description: '將農具重新組合，轉化為座椅、扶手及休憩設施，保留農耕生活的記憶。',
+        pos: { x: -8, y: 1.1, z: -4 },
+        camOffset: { x: -10, y: 12, z: 14 }
+      },
+      {
+        id: 7,
+        code: '07',
+        title: '《島上的家》',
+        theme: 'human',
+        fileName: '7.jpg',
+        altFileNames: ['7.png'],
+        location: '島內傳統老屋聚落',
+        description: '保留或轉化老屋結構，結合舊門牌、老照片、生活物件及語音導覽，打造可走入、可閱讀的地方記憶空間。',
+        pos: { x: -15, y: 1.1, z: 0 },
+        camOffset: { x: -10, y: 12, z: 14 }
+      },
+      {
+        id: 8,
+        code: '08',
+        title: '《信仰的路徑》',
+        theme: 'human',
+        fileName: '8.png',
+        altFileNames: ['8.jpg'],
+        location: '坤天亭周邊聚落',
+        description: '沿著廟宇及傳統遶境路線設置藝術圖紋與文化標誌，結合地方故事，形成可步行探索的信仰文化路徑。',
+        pos: { x: 3.5, y: 1.1, z: -2.5 },
+        camOffset: { x: 10, y: 12, z: 15 }
+      },
+      {
+        id: 9,
+        code: '09',
+        title: '《未來的家園》',
+        theme: 'future',
+        fileName: '9.jpg',
+        altFileNames: ['9.png'],
+        location: '富安國小周邊社區開放空間',
+        description: '以鏤空結構搭配彩色玻璃構築棚架，陽光穿透後在地面投射出繽紛光影，象徵對美好未來的期盼。棚下設置座椅，作為居民休憩與交流的場所。',
+        pos: { x: -2.5, y: 1.15, z: 3.2 },
+        camOffset: { x: 12, y: 13, z: 16 }
+      },
+      {
+        id: 10,
+        code: '10',
+        title: '《共創牆》',
+        theme: 'future',
+        fileName: '10.png',
+        altFileNames: ['10.jpg'],
+        location: '富安國小周邊社區交流空間',
+        description: '展示工作坊中完成的繪畫、文字與手作作品，並可定期更新，讓公共藝術不只保存過去，也能承載不同居民對未來的期待。',
+        pos: { x: 2.5, y: 1.15, z: 4.2 },
+        camOffset: { x: 13, y: 13, z: 16 }
+      }
+    ];
+
+    // 精簡且準確之社子島真實地標（已移除延平北路七段、台北海洋科大；精準校準坤天亭、富安國小、福安國中相對位置）
+    const GEO_LANDMARKS = [
+      { text: '淡 水 河', type: 'river', pos: { x: -28, y: 0.4, z: 16 } },
+      { text: '基 隆 河', type: 'river', pos: { x: 0, y: 0.4, z: -28 } },
+      { text: '社子島島頭觀景平台', type: 'spot', pos: { x: -49, y: 1.5, z: -16 } },
+      { text: '善水亭', type: 'spot', pos: { x: -16, y: 1.5, z: -15 } },
+      { text: '社子島濕地解說小築', type: 'spot', pos: { x: 16, y: 1.5, z: -25 } },
+      { text: '社子大橋', type: 'road', pos: { x: 48, y: 3.4, z: -32 } },
+      { text: '中洲區民活動中心', type: 'spot', pos: { x: -25, y: 1.5, z: -1.5 } },
+      { text: '富洲河濱JW公園', type: 'spot', pos: { x: -19, y: 1.5, z: 2.5 } },
+      { text: '台北市社子島坤天亭', type: 'spot', pos: { x: 3.5, y: 2.2, z: -5.2 } },
+      { text: '臺北市士林區富安國小', type: 'spot', pos: { x: -1.5, y: 2.0, z: 6.2 } },
+      { text: '臺北市立福安國中', type: 'spot', pos: { x: 16.5, y: 1.6, z: 14.5 } }
+    ];
+
+    // 全域狀態管理
+    let scene, camera, renderer, controls, clock;
+    let waterMesh, skyDome, ambientLight, dirLight, hemiLight;
+    let isNightMode = false;
+    let currentFilter = 'all';
+    let selectedArtworkId = null;
+
+    let cameraFlyTarget = null;
+    let controlsFlyTarget = null;
+
+    const artworkMeshes = new Map();
+    const artworkPins = new Map();
+    const geoLabelElements = [];
+    const uploadedImageUrls = new Map();
+    const animatedBirds = [];
+    const animatedRings = [];
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    /**
+     * 程序化地表與天空紋理
+     */
+    function createGroundTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 1024;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#5c913b';
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      const patchColors = ['#659e40', '#548735', '#70a848', '#4d7c30', '#79ad52'];
+      for (let i = 0; i < 240; i++) {
+        ctx.fillStyle = patchColors[i % patchColors.length];
+        const x = Math.random() * 1024;
+        const y = Math.random() * 1024;
+        const w = 18 + Math.random() * 52;
+        const h = 14 + Math.random() * 44;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.35 + (Math.random() - 0.5) * 0.2);
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+
+      for (let i = 0; i < 4000; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(15,35,10,0.06)';
+        ctx.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 2);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(0.035, 0.035);
+      return tex;
+    }
+
+    function createWaterTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0c7bb3';
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 160; i++) {
+        const y = Math.random() * 512;
+        const x = Math.random() * 512;
+        const len = 30 + Math.random() * 85;
+        const grad = ctx.createLinearGradient(x, y, x + len, y);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, 'rgba(186,230,253,0.16)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, len, 2);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(16, 16);
+      return tex;
+    }
+
+    function createSkyDomeTexture(isNight) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 32;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+
+      if (isNight) {
+        grad.addColorStop(0, '#020617');
+        grad.addColorStop(0.55, '#0f172a');
+        grad.addColorStop(0.85, '#1e293b');
+        grad.addColorStop(1, '#312e81');
+      } else {
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(0.48, '#7dd3fc');
+        grad.addColorStop(0.82, '#e0f2fe');
+        grad.addColorStop(1, '#fef3c7');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 32, 256);
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    /**
+     * =========================================================================
+     * 2. 初始化 3D 場景
+     * =========================================================================
+     */
+    function initScene() {
+      const container = document.getElementById('canvas-container');
+      clock = new THREE.Clock();
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xbae6fd, 0.0026);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 800);
+      camera.position.set(-8, 66, 68);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.appendChild(renderer.domElement);
+
+      const skyGeo = new THREE.SphereGeometry(360, 32, 20);
+      const skyMat = new THREE.MeshBasicMaterial({
+        map: createSkyDomeTexture(false),
+        side: THREE.BackSide,
+        depthWrite: false
+      });
+      skyDome = new THREE.Mesh(skyGeo, skyMat);
+      scene.add(skyDome);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI * 0.45;
+      controls.minDistance = 12;
+      controls.maxDistance = 155;
+      controls.target.set(-4, 1, 2);
+
+      controls.addEventListener('start', () => {
+        cameraFlyTarget = null;
+        controlsFlyTarget = null;
+      });
+
+      setupLights();
+      buildGeography();
+      buildArtwork3DModels();
+      createGeoLabelsDOM();
+      createArtworkPinsDOM();
+
+      renderer.domElement.addEventListener('pointermove', onPointerMove);
+      renderer.domElement.addEventListener('click', onCanvasClick);
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function setupLights() {
+      hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x365314, 0.78);
+      hemiLight.position.set(0, 80, 0);
+      scene.add(hemiLight);
+
+      ambientLight = new THREE.AmbientLight(0xffffff, 0.25);
+      scene.add(ambientLight);
+
+      dirLight = new THREE.DirectionalLight(0xfffbeb, 1.28);
+      dirLight.position.set(52, 82, 48);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.bias = -0.0005;
+      dirLight.shadow.camera.near = 10;
+      dirLight.shadow.camera.far = 230;
+      const d = 75;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      scene.add(dirLight);
+    }
+
+    /**
+     * =========================================================================
+     * 3. 建構社子島真實半島地形、雙河水域、聚落建物與社子大橋
+     * =========================================================================
+     */
+    function buildGeography() {
+      // 1. 淡水河與基隆河水域平面
+      const waterTex = createWaterTexture();
+      const waterGeo = new THREE.PlaneGeometry(520, 520, 64, 64);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        map: waterTex,
+        roughness: 0.16,
+        metalness: 0.32,
+        transparent: true,
+        opacity: 0.94
+      });
+      waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      waterMesh.receiveShadow = true;
+      scene.add(waterMesh);
+
+      // 遠景大屯山系與觀音山剪影
+      const mountainGroup = new THREE.Group();
+      const mtMat = new THREE.MeshStandardMaterial({
+        color: 0x476b56,
+        roughness: 0.95,
+        transparent: true,
+        opacity: 0.72
+      });
+      const peaks = [
+        { x: -125, z: -135, r: 46, h: 28 },
+        { x: -75, z: -145, r: 58, h: 36 },
+        { x: -15, z: -148, r: 64, h: 34 },
+        { x: 55, z: -142, r: 52, h: 26 },
+        { x: -165, z: -65, r: 45, h: 24 }
+      ];
+      peaks.forEach((p) => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 7), mtMat);
+        cone.position.set(p.x, p.h * 0.45, p.z);
+        cone.rotation.y = p.x * 0.1;
+        mountainGroup.add(cone);
+      });
+      scene.add(mountainGroup);
+
+      // 2. 對岸陸地輪廓（北側關渡／北投岸、西南側蘆洲／三重岸）
+      const northBankShape = new THREE.Shape();
+      northBankShape.moveTo(-180, -50);
+      northBankShape.lineTo(180, -50);
+      northBankShape.lineTo(180, -180);
+      northBankShape.lineTo(-180, -180);
+      northBankShape.closePath();
+
+      const bankMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.92 });
+      const northBank = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(northBankShape, { depth: 0.85, bevelEnabled: false }),
+        bankMat
+      );
+      northBank.rotation.x = Math.PI / 2;
+      northBank.position.y = 0.85;
+      northBank.receiveShadow = true;
+      scene.add(northBank);
+
+      const southBankShape = new THREE.Shape();
+      southBankShape.moveTo(-180, 28);
+      southBankShape.quadraticCurveTo(-20, 18, 45, 55);
+      southBankShape.lineTo(180, 55);
+      southBankShape.lineTo(180, 180);
+      southBankShape.lineTo(-180, 180);
+      southBankShape.closePath();
+
+      const southBank = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(southBankShape, { depth: 0.85, bevelEnabled: false }),
+        bankMat
+      );
+      southBank.rotation.x = Math.PI / 2;
+      southBank.position.y = 0.85;
+      southBank.receiveShadow = true;
+      scene.add(southBank);
+
+      // 3. 社子島主半島地形
+      const islandShape = new THREE.Shape();
+      islandShape.moveTo(45, 36);
+      islandShape.lineTo(42, -16);
+      islandShape.quadraticCurveTo(28, -28, 12, -26);
+      islandShape.quadraticCurveTo(-6, -22, -22, -17);
+      islandShape.quadraticCurveTo(-39, -15, -49, -15);
+      islandShape.quadraticCurveTo(-53, -12, -48, -8);
+      islandShape.quadraticCurveTo(-34, 0, -15, 7);
+      islandShape.quadraticCurveTo(10, 18, 28, 36);
+      islandShape.closePath();
+
+      const islandGeo = new THREE.ExtrudeGeometry(islandShape, {
+        depth: 1.05,
+        bevelEnabled: true,
+        bevelThickness: 0.28,
+        bevelSize: 0.5,
+        bevelSegments: 4
+      });
+      islandGeo.rotateX(Math.PI / 2);
+
+      const islandMat = new THREE.MeshStandardMaterial({
+        color: 0x84cc16,
+        map: createGroundTexture(),
+        roughness: 0.86,
+        metalness: 0.04
+      });
+      const islandMesh = new THREE.Mesh(islandGeo, islandMat);
+      islandMesh.position.y = 1.05;
+      islandMesh.receiveShadow = true;
+      islandMesh.castShadow = true;
+      scene.add(islandMesh);
+
+      // 淺灘濕地潮間帶緣飾
+      const shoreMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.32,
+        roughness: 0.2
+      });
+      const shoreMesh = new THREE.Mesh(islandGeo, shoreMat);
+      shoreMesh.scale.set(1.028, 0.22, 1.045);
+      shoreMesh.position.set(-0.5, 0.16, -0.3);
+      scene.add(shoreMesh);
+
+      // 4. 島上主要道路網
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+      const buildRoadPath = (pts, width) => {
+        const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 1.08, z)));
+        const curvePts = curve.getPoints(48);
+        for (let i = 0; i < curvePts.length - 1; i++) {
+          const p1 = curvePts[i];
+          const p2 = curvePts[i + 1];
+          const segLen = p1.distanceTo(p2) + 0.15;
+          const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+          const ang = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(width, 0.05, segLen), roadMat);
+          seg.position.copy(mid);
+          seg.rotation.y = ang;
+          seg.receiveShadow = true;
+          scene.add(seg);
+        }
+      };
+
+      buildRoadPath([[-42, -11], [-28, -5], [-14, -1.5], [2, -2], [18, -3], [35, -7]], 0.72);
+      buildRoadPath([[-44, -10], [-26, 0.5], [-6, 7.5], [14, 15], [30, 27]], 0.58);
+      buildRoadPath([[-43, -12.5], [-20, -14.5], [5, -21], [24, -22], [37, -14]], 0.55);
+
+      // 5. 島頭公園圓形觀景平台（收納於島頭陸地內不凸出）
+      const headlandPlaza = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.0, 2.15, 0.14, 32),
+        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 })
+      );
+      headlandPlaza.position.set(-44.5, 1.12, -11.6);
+      headlandPlaza.receiveShadow = true;
+      scene.add(headlandPlaza);
+
+      // 6. 北側基隆河濕地生態綠帶（貼合弧線無尖角突起）
+      const wetlandShape = new THREE.Shape();
+      wetlandShape.moveTo(-16, -15.5);
+      wetlandShape.quadraticCurveTo(0, -19.5, 12, -23.5);
+      wetlandShape.quadraticCurveTo(22, -25.5, 28, -22.5);
+      wetlandShape.lineTo(25, -17.5);
+      wetlandShape.quadraticCurveTo(10, -18.5, -14, -12.5);
+      wetlandShape.closePath();
+
+      const wetlandGeo = new THREE.ExtrudeGeometry(wetlandShape, { depth: 0.12, bevelEnabled: false });
+      wetlandGeo.rotateX(Math.PI / 2);
+      const wetlandZone = new THREE.Mesh(
+        wetlandGeo,
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.88 })
+      );
+      wetlandZone.position.y = 1.12;
+      wetlandZone.receiveShadow = true;
+      scene.add(wetlandZone);
+
+      // 7. 坤天亭傳統台灣廟宇建築（重簷歇山飛簷、屋脊寶塔與紅燈籠）
+      const templeGroup = new THREE.Group();
+      templeGroup.position.set(3.5, 1.05, -4.4);
+
+      // 花崗岩台基與階梯
+      const templeBase = new THREE.Mesh(
+        new THREE.BoxGeometry(3.5, 0.28, 2.9),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 })
+      );
+      templeBase.position.y = 0.14;
+      templeBase.receiveShadow = true;
+      templeGroup.add(templeBase);
+
+      const templeSteps = new THREE.Mesh(
+        new THREE.BoxGeometry(1.4, 0.16, 0.45),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 })
+      );
+      templeSteps.position.set(0, 0.08, 1.55);
+      templeGroup.add(templeSteps);
+
+      // 朱紅正殿牆體
+      const templeBody = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 1.15, 2.0),
+        new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 })
+      );
+      templeBody.position.y = 0.85;
+      templeBody.castShadow = true;
+      templeGroup.add(templeBody);
+
+      // 廟門金框與深紅大門
+      const gateFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 0.85, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.4, roughness: 0.35 })
+      );
+      gateFrame.position.set(0, 0.7, 1.01);
+      templeGroup.add(gateFrame);
+
+      const gateDoor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.75, 0.14),
+        new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.5 })
+      );
+      gateDoor.position.set(0, 0.66, 1.02);
+      templeGroup.add(gateDoor);
+
+      // 前廊四根朱紅龍柱與金色柱礎
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.48, roughness: 0.32 });
+      [-1.08, -0.45, 0.45, 1.08].forEach((px) => {
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 1.18, 12), pillarMat);
+        pillar.position.set(px, 0.86, 1.24);
+        pillar.castShadow = true;
+        templeGroup.add(pillar);
+
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.14, 12), goldMat);
+        base.position.set(px, 0.33, 1.24);
+        templeGroup.add(base);
+      });
+
+      // 第一層金瓦大屋簷（帶上翹飛簷四角）
+      const lowerRoof = new THREE.Mesh(
+        new THREE.ConeGeometry(2.35, 0.65, 4),
+        goldMat
+      );
+      lowerRoof.position.set(0, 1.68, 0.12);
+      lowerRoof.rotation.y = Math.PI / 4;
+      lowerRoof.scale.set(1.18, 1.0, 0.96);
+      lowerRoof.castShadow = true;
+      templeGroup.add(lowerRoof);
+
+      // 四角燕尾飛簷挑起
+      [
+        [-1.55, 1.56, 1.25, 0.45],
+        [1.55, 1.56, 1.25, -0.45],
+        [-1.55, 1.56, -1.0, -0.45],
+        [1.55, 1.56, -1.0, 0.45]
+      ].forEach(([ex, ey, ez, rotY]) => {
+        const eave = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.55, 4), goldMat);
+        eave.position.set(ex, ey, ez);
+        eave.rotation.z = ex < 0 ? 0.95 : -0.95;
+        eave.rotation.y = rotY;
+        templeGroup.add(eave);
+      });
+
+      // 第二層重簷歇山殿頂
+      const upperBody = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 0.42, 1.3),
+        new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 })
+      );
+      upperBody.position.set(0, 1.98, 0.08);
+      templeGroup.add(upperBody);
+
+      const upperRoof = new THREE.Mesh(
+        new THREE.ConeGeometry(1.65, 0.58, 4),
+        goldMat
+      );
+      upperRoof.position.set(0, 2.38, 0.08);
+      upperRoof.rotation.y = Math.PI / 4;
+      upperRoof.scale.set(1.15, 1.0, 0.92);
+      upperRoof.castShadow = true;
+      templeGroup.add(upperRoof);
+
+      // 正脊與中央寶塔葫蘆頂
+      const ridge = new THREE.Mesh(
+        new THREE.BoxGeometry(1.45, 0.14, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.5, roughness: 0.3 })
+      );
+      ridge.position.set(0, 2.66, 0.08);
+      templeGroup.add(ridge);
+
+      const pagoda = new THREE.Mesh(
+        new THREE.ConeGeometry(0.14, 0.34, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.4 })
+      );
+      pagoda.position.set(0, 2.86, 0.08);
+      templeGroup.add(pagoda);
+
+      // 廟前左右兩盞發光紅燈籠
+      const lanternMat = new THREE.MeshStandardMaterial({
+        color: 0xef4444,
+        emissive: 0xdc2626,
+        emissiveIntensity: 0.65
+      });
+      [-0.78, 0.78].forEach((lx) => {
+        const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), lanternMat);
+        lantern.scale.set(1, 1.25, 1);
+        lantern.position.set(lx, 1.28, 1.36);
+        templeGroup.add(lantern);
+      });
+
+      scene.add(templeGroup);
+
+      // 8. 坤天亭西南側「臺北市士林區富安國小」與周邊社區開放空間（#09 未來的家園 & #10 共創牆）
+      const schoolPark = new THREE.Mesh(
+        new THREE.BoxGeometry(10.5, 0.14, 6.8),
+        new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.82 })
+      );
+      schoolPark.position.set(0, 1.1, 3.8);
+      schoolPark.receiveShadow = true;
+      scene.add(schoolPark);
+
+      const schoolBuilding = new THREE.Mesh(
+        new THREE.BoxGeometry(5.2, 2.2, 2.2),
+        new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65 })
+      );
+      schoolBuilding.position.set(-1.5, 2.1, 6.5);
+      schoolBuilding.castShadow = true;
+      schoolBuilding.receiveShadow = true;
+      scene.add(schoolBuilding);
+
+      const schoolRoof = new THREE.Mesh(
+        new THREE.BoxGeometry(5.4, 0.25, 2.4),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 })
+      );
+      schoolRoof.position.set(-1.5, 3.3, 6.5);
+      schoolRoof.castShadow = true;
+      scene.add(schoolRoof);
+
+      // 東南方「臺北市立福安國中」校舍模型
+      const juniorHighBuilding = new THREE.Mesh(
+        new THREE.BoxGeometry(5.6, 2.2, 2.4),
+        new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.65 })
+      );
+      juniorHighBuilding.position.set(16.5, 2.1, 14.5);
+      juniorHighBuilding.rotation.y = -0.55;
+      juniorHighBuilding.castShadow = true;
+      juniorHighBuilding.receiveShadow = true;
+      scene.add(juniorHighBuilding);
+
+      // 9. 社子島傳統聚落建築群
+      const houseColors = [0xf8fafc, 0xfef3c7, 0xfed7aa, 0xe2e8f0];
+      const roofColors = [0x9a3412, 0x64748b, 0xb45309, 0x475569];
+      const villageClusters = [
+        [-22, -4], [-19, -2.5], [-12, 1.5], [-9, 2.2],
+        [7, -5], [10, -2], [13, -7], [16, -5], [20, -10],
+        [8, 5], [11, 8], [22, 12], [26, 18]
+      ];
+      villageClusters.forEach(([hx, hz], idx) => {
+        const w = 1.4 + (idx % 3) * 0.45;
+        const h = 1.1 + (idx % 4) * 0.42;
+        const d = 1.3 + (idx % 2) * 0.45;
+        const house = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshStandardMaterial({ color: houseColors[idx % houseColors.length], roughness: 0.78 })
+        );
+        house.position.set(hx, 1.05 + h / 2, hz);
+        house.rotation.y = -0.25 + (idx % 3) * 0.12;
+        house.castShadow = true;
+        house.receiveShadow = true;
+        scene.add(house);
+
+        const roof = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.14, 0.16, d + 0.14),
+          new THREE.MeshStandardMaterial({ color: roofColors[idx % roofColors.length], roughness: 0.8 })
+        );
+        roof.position.set(hx, 1.05 + h + 0.08, hz);
+        roof.rotation.y = house.rotation.y;
+        scene.add(roof);
+      });
+
+      // 10. 東北側跨基隆河「社子大橋」（平順跨河橋面與引道，無尖錐突起）
+      const bridgeGroup = new THREE.Group();
+      const bridgeStart = new THREE.Vector3(36, 2.2, -16);
+      const bridgeEnd = new THREE.Vector3(60, 2.2, -51);
+      const bridgeMid = new THREE.Vector3().addVectors(bridgeStart, bridgeEnd).multiplyScalar(0.5);
+      const bridgeLength = bridgeStart.distanceTo(bridgeEnd);
+      const bridgeAngle = Math.atan2(bridgeEnd.x - bridgeStart.x, bridgeEnd.z - bridgeStart.z);
+
+      const deck = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.42, bridgeLength),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+      );
+      deck.position.copy(bridgeMid);
+      deck.rotation.y = bridgeAngle;
+      deck.castShadow = true;
+      deck.receiveShadow = true;
+      bridgeGroup.add(deck);
+
+      const asphalt = new THREE.Mesh(
+        new THREE.BoxGeometry(2.5, 0.45, bridgeLength - 0.4),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
+      );
+      asphalt.position.copy(bridgeMid);
+      asphalt.rotation.y = bridgeAngle;
+      bridgeGroup.add(asphalt);
+
+      const rampGeo = new THREE.BoxGeometry(3.0, 0.4, 6.5);
+      const rampMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+
+      const southRamp = new THREE.Mesh(rampGeo, rampMat);
+      southRamp.position.set(34.5, 1.55, -13.8);
+      southRamp.rotation.y = bridgeAngle;
+      southRamp.rotation.x = 0.18;
+      bridgeGroup.add(southRamp);
+
+      const northRamp = new THREE.Mesh(rampGeo, rampMat);
+      northRamp.position.set(61.5, 1.55, -53.2);
+      northRamp.rotation.y = bridgeAngle;
+      northRamp.rotation.x = -0.18;
+      bridgeGroup.add(northRamp);
+
+      const pierMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.65 });
+      // 11. 島上層次樹林與濕地紅樹林（修長主幹＋立體三層分層圓錐樹冠，呈現自然森林感）
+      const treePositions = [
+        [-42, -11], [-36, -12.5], [-28, -13.5], [-18, -14], [-12, -15.5], [-4, -16.5],
+        [2, -17.5], [10, -20.5], [15, -21], [22, -20.5], [27, -18],
+        [-26, -0.5], [-18, 1.2], [-14, 2.5], [6, 2.5], [14, 10],
+        [18, 18], [22, 25], [28, 28], [33, 24]
+      ];
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.92 });
+      const foliageColors = [0x15803d, 0x166534, 0x1e7e34, 0x2e8b57];
+
+      treePositions.forEach(([tx, tz], idx) => {
+        const treeGroup = new THREE.Group();
+        const scale = 0.85 + (idx % 4) * 0.14;
+        treeGroup.position.set(tx, 1.05, tz);
+        treeGroup.scale.set(scale, scale, scale);
+
+        // 修長穩固的主樹幹
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 1.05, 8), trunkMat);
+        trunk.position.y = 0.52;
+        trunk.castShadow = true;
+        treeGroup.add(trunk);
+
+        // 三層錯落有致的立體圓錐樹冠，呈現自然樹形
+        const crownMat = new THREE.MeshStandardMaterial({
+          color: foliageColors[idx % foliageColors.length],
+          roughness: 0.85
+        });
+        const tier1 = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.05, 8), crownMat);
+        tier1.position.y = 1.35;
+        tier1.rotation.y = idx * 0.5;
+        tier1.castShadow = true;
+        treeGroup.add(tier1);
+
+        const tier2 = new THREE.Mesh(new THREE.ConeGeometry(0.58, 0.9, 8), crownMat);
+        tier2.position.y = 1.88;
+        tier2.rotation.y = idx * 0.5 + 0.4;
+        tier2.castShadow = true;
+        treeGroup.add(tier2);
+
+        const tier3 = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.72, 8), crownMat);
+        tier3.position.y = 2.34;
+        tier3.rotation.y = idx * 0.5 + 0.8;
+        tier3.castShadow = true;
+        treeGroup.add(tier3);
+
+        scene.add(treeGroup);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 4. 為 10 座公共藝術作品建構專屬 3D 雕塑模型
+     * =========================================================================
+     */
+    function buildArtwork3DModels() {
+      ARTWORKS.forEach((art) => {
+        const meta = THEME_META[art.theme];
+        const group = new THREE.Group();
+        group.position.set(art.pos.x, art.pos.y, art.pos.z);
+
+        // 發光基座圓盤
+        const baseRing = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.45, 1.65, 0.22, 24),
+          new THREE.MeshStandardMaterial({
+            color: meta.colorHex,
+            emissive: meta.colorHex,
+            emissiveIntensity: 0.42,
+            roughness: 0.28
+          })
+        );
+        baseRing.receiveShadow = true;
+        group.add(baseRing);
+
+        // 地面呼吸脈動能量光環
+        const pulseHalo = new THREE.Mesh(
+          new THREE.RingGeometry(1.75, 2.05, 32),
+          new THREE.MeshBasicMaterial({
+            color: meta.colorHex,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.55
+          })
+        );
+        pulseHalo.rotation.x = -Math.PI / 2;
+        pulseHalo.position.y = 0.05;
+        group.add(pulseHalo);
+        animatedRings.push({ mesh: pulseHalo, phase: art.id * 0.65 });
+
+        if (art.id === 1) {
+          // 01《雙河之心》：雙層交織立體心形流線雕塑
+          const buildHeartCurve = (scale, zOffset) => {
+            const pts = [];
+            const steps = 48;
+            for (let i = 0; i <= steps; i++) {
+              const t = (i / steps) * Math.PI * 2;
+              const hx = 16 * Math.pow(Math.sin(t), 3);
+              const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+              pts.push(new THREE.Vector3(hx * scale, (hy + 17) * scale + 0.35, zOffset + Math.sin(t * 2) * 0.16));
+            }
+            return new THREE.CatmullRomCurve3(pts, true);
+          };
+
+          const outerHeart = new THREE.Mesh(
+            new THREE.TubeGeometry(buildHeartCurve(0.115, 0.14), 64, 0.22, 12, true),
+            new THREE.MeshStandardMaterial({ color: 0x9a3412, metalness: 0.55, roughness: 0.38 })
+          );
+          outerHeart.rotation.y = 0.65;
+          outerHeart.castShadow = true;
+          group.add(outerHeart);
+
+          const innerHeart = new THREE.Mesh(
+            new THREE.TubeGeometry(buildHeartCurve(0.095, -0.14), 64, 0.16, 12, true),
+            new THREE.MeshStandardMaterial({ color: 0xe0f2fe, metalness: 0.85, roughness: 0.15 })
+          );
+          innerHeart.rotation.y = 0.42;
+          innerHeart.castShadow = true;
+          group.add(innerHeart);
+        } else if (art.id === 2) {
+          // 02《候鳥之風》
+          for (let i = 0; i < 6; i++) {
+            const birdWrap = new THREE.Group();
+            const bx = ((i % 3) - 1) * 0.9;
+            const bz = (Math.floor(i / 3) - 0.5) * 0.9;
+            const bh = 1.2 + (i % 3) * 0.45;
+            birdWrap.position.set(bx, bh, bz);
+
+            const pole = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.03, 0.03, bh, 6),
+              new THREE.MeshStandardMaterial({ color: 0x1e293b })
+            );
+            pole.position.y = -bh / 2;
+            birdWrap.add(pole);
+
+            const wing = new THREE.Mesh(
+              new THREE.BoxGeometry(0.85, 0.04, 0.22),
+              new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })
+            );
+            wing.castShadow = true;
+            birdWrap.add(wing);
+            animatedBirds.push({ mesh: wing, phase: i * 1.1 });
+            group.add(birdWrap);
+          }
+        } else if (art.id === 3) {
+          // 03《水的記憶刻度》
+          const heights = [1.4, 2.1, 2.7, 3.1, 2.4, 1.7];
+          const colColors = [0x0369a1, 0x0284c7, 0x06b6d4, 0x78350f, 0x0d9488, 0x0ea5e9];
+          heights.forEach((h, i) => {
+            const col = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.11, 0.13, h, 10),
+              new THREE.MeshStandardMaterial({ color: colColors[i], roughness: 0.45, metalness: 0.3 })
+            );
+            col.position.set((i - 2.5) * 0.42, h / 2 + 0.1, 0);
+            col.rotation.y = 0.55;
+            col.castShadow = true;
+            group.add(col);
+          });
+        } else if (art.id === 4) {
+          // 04《潮間帶的鄰居》：紅磚拼貼生態步道＋木樁欄杆與濕地水草叢
+          const pathGroup = new THREE.Group();
+          pathGroup.rotation.y = -0.35;
+
+          // 紅磚與青釉陶磚交錯鋪面（呼應 4.jpg 意象）
+          const brickMat = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.85 });
+          const glazesMat = new THREE.MeshStandardMaterial({ color: 0x5eead4, roughness: 0.45, metalness: 0.25 });
+          const trailBase = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.1, 1.3), brickMat);
+          trailBase.position.y = 0.14;
+          trailBase.receiveShadow = true;
+          pathGroup.add(trailBase);
+
+          for (let i = 0; i < 6; i++) {
+            const tile = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.32), glazesMat);
+            tile.position.set(-0.95 + i * 0.38, 0.2, (i % 2 === 0 ? 0.26 : -0.26));
+            pathGroup.add(tile);
+          }
+
+          // 步道兩側木樁與欄杆
+          const postMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+          [-1.2, 0, 1.2].forEach((px) => {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.55, 8), postMat);
+            post.position.set(px, 0.38, -0.58);
+            post.castShadow = true;
+            pathGroup.add(post);
+          });
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.045, 0.045), postMat);
+          rail.position.set(0, 0.6, -0.58);
+          pathGroup.add(rail);
+
+          // 步道旁小螃蟹造型（僅保留圓潤甲殼、雙眼與步足，不加任何大螯）
+          const buildSmallCrab = (cx, cz, scale, rotY) => {
+            const crab = new THREE.Group();
+            crab.position.set(cx, 0.24, cz);
+            crab.rotation.y = rotY;
+            crab.scale.set(scale, scale, scale);
+
+            const shellMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.45 });
+            const shell = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), shellMat);
+            shell.scale.set(1.25, 0.55, 0.95);
+            shell.castShadow = true;
+            crab.add(shell);
+
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+            [-0.05, 0.05].forEach((ex) => {
+              const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.07, 6), shellMat);
+              stalk.position.set(ex, 0.08, 0.09);
+              crab.add(stalk);
+
+              const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat);
+              eye.position.set(ex, 0.12, 0.1);
+              crab.add(eye);
+            });
+
+            // 左右各三隻細步足（無大螯）
+            const legMat = new THREE.MeshStandardMaterial({ color: 0x115e59, roughness: 0.6 });
+            [-0.06, 0, 0.06].forEach((lz) => {
+              for (const side of [-1, 1]) {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.022), legMat);
+                leg.position.set(side * 0.17, -0.02, lz);
+                leg.rotation.z = side * -0.25;
+                crab.add(leg);
+              }
+            });
+
+            pathGroup.add(crab);
+          };
+
+          buildSmallCrab(-0.35, 0.35, 0.95, 0.35);
+          buildSmallCrab(0.55, -0.28, 0.82, -0.5);
+
+          // 步道旁濕地水草與蘆葦叢點綴
+          const reedMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
+          [
+            [-1.1, 0.55], [-0.85, 0.62], [0.95, 0.56], [1.2, 0.48]
+          ].forEach(([rx, rz], ri) => {
+            for (let b = 0; b < 3; b++) {
+              const blade = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.42 + (b % 2) * 0.12, 5), reedMat);
+              blade.position.set(rx + (b - 1) * 0.08, 0.32, rz);
+              blade.rotation.z = (b - 1) * 0.18;
+              blade.rotation.x = (ri % 2 === 0 ? 0.12 : -0.12);
+              pathGroup.add(blade);
+            }
+          });
+
+          group.add(pathGroup);
+        } else if (art.id === 5) {
+          // 05《島嶼菜園》
+          for (let r = -1; r <= 1; r += 2) {
+            const bed = new THREE.Mesh(
+              new THREE.BoxGeometry(1.8, 0.35, 0.7),
+              new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
+            );
+            bed.position.set(0, 0.25, r * 0.55);
+            bed.castShadow = true;
+            group.add(bed);
+
+            const greens = new THREE.Mesh(
+              new THREE.BoxGeometry(1.65, 0.16, 0.56),
+              new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 })
+            );
+            greens.position.set(0, 0.46, r * 0.55);
+            group.add(greens);
+          }
+        } else if (art.id === 6) {
+          // 06《農具與生活》
+          const cartBody = new THREE.Mesh(
+            new THREE.BoxGeometry(1.5, 0.42, 0.85),
+            new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.75 })
+          );
+          cartBody.position.y = 0.65;
+          cartBody.castShadow = true;
+          group.add(cartBody);
+
+          for (const side of [-0.52, 0.52]) {
+            const wheel = new THREE.Mesh(
+              new THREE.TorusGeometry(0.45, 0.06, 8, 20),
+              new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 })
+            );
+            wheel.position.set(0, 0.55, side);
+            wheel.castShadow = true;
+            group.add(wheel);
+          }
+        } else if (art.id === 7) {
+          // 07《島上的家》
+          const brickHouse = new THREE.Mesh(
+            new THREE.BoxGeometry(1.8, 1.35, 1.35),
+            new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.82 })
+          );
+          brickHouse.position.y = 0.78;
+          brickHouse.castShadow = true;
+          group.add(brickHouse);
+
+          const roof = new THREE.Mesh(
+            new THREE.ConeGeometry(1.38, 0.68, 4),
+            new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.78 })
+          );
+          roof.position.y = 1.75;
+          roof.rotation.y = Math.PI / 4;
+          roof.castShadow = true;
+          group.add(roof);
+        } else if (art.id === 8) {
+          // 08《信仰的路徑》：廟埕地面發光遶境銅嵌文化路徑（不遮擋坤天亭廟門）
+          const pathStrip = new THREE.Mesh(
+            new THREE.BoxGeometry(2.6, 0.06, 0.65),
+            new THREE.MeshStandardMaterial({
+              color: 0xd97706,
+              emissive: 0xf59e0b,
+              emissiveIntensity: 0.45,
+              roughness: 0.45
+            })
+          );
+          pathStrip.position.set(0, 0.12, 0.25);
+          pathStrip.receiveShadow = true;
+          group.add(pathStrip);
+        } else if (art.id === 9) {
+          // 09《未來的家園》
+          const dome = new THREE.Mesh(
+            new THREE.SphereGeometry(1.45, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+            new THREE.MeshStandardMaterial({
+              color: 0x34d399,
+              emissive: 0x0ea5e9,
+              emissiveIntensity: 0.3,
+              transparent: true,
+              opacity: 0.82,
+              roughness: 0.2
+            })
+          );
+          dome.position.y = 0.15;
+          dome.castShadow = true;
+          group.add(dome);
+
+          const ribCage = new THREE.Mesh(
+            new THREE.SphereGeometry(1.48, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a, wireframe: true })
+          );
+          ribCage.position.y = 0.15;
+          group.add(ribCage);
+        } else if (art.id === 10) {
+          // 10《共創牆》
+          const curveWall = new THREE.Mesh(
+            new THREE.BoxGeometry(2.4, 1.3, 0.25),
+            new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65 })
+          );
+          curveWall.position.y = 0.75;
+          curveWall.rotation.y = -0.35;
+          curveWall.castShadow = true;
+          group.add(curveWall);
+
+          const mosaicColors = [0x38bdf8, 0xf43f5e, 0xfacc15, 0x34d399];
+          mosaicColors.forEach((mc, idx) => {
+            const tile = new THREE.Mesh(
+              new THREE.BoxGeometry(0.42, 0.42, 0.29),
+              new THREE.MeshStandardMaterial({ color: mc, roughness: 0.35 })
+            );
+            tile.position.set(
+              (-0.75 + idx * 0.5) * Math.cos(-0.35),
+              0.85 + (idx % 2) * 0.18,
+              -(-0.75 + idx * 0.5) * Math.sin(-0.35)
+            );
+            tile.rotation.y = -0.35;
+            group.add(tile);
+          });
+        }
+
+        const ptLight = new THREE.PointLight(meta.colorHex, 0.4, 10);
+        ptLight.position.set(0, 2.2, 0);
+        group.add(ptLight);
+        group.userData.pointLight = ptLight;
+
+        group.traverse((child) => {
+          child.userData.artworkId = art.id;
+        });
+
+        scene.add(group);
+        artworkMeshes.set(art.id, group);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 5. 3D 空間投影地標與 10 座作品圖釘 DOM
+     * =========================================================================
+     */
+    function createGeoLabelsDOM() {
+      const container = document.getElementById('geo-overlay');
+      container.innerHTML = '';
+      geoLabelElements.length = 0;
+
+      GEO_LANDMARKS.forEach((item) => {
+        const el = document.createElement('div');
+        el.className = `geo-label geo-${item.type}`;
+        el.textContent = item.text;
+        container.appendChild(el);
+        geoLabelElements.push({ el, pos: new THREE.Vector3(item.pos.x, item.pos.y, item.pos.z) });
+      });
+    }
+
+    function createArtworkPinsDOM() {
+      const container = document.getElementById('pins-overlay');
+      container.innerHTML = '';
+      artworkPins.clear();
+
+      ARTWORKS.forEach((art) => {
+        const meta = THEME_META[art.theme];
+        const pin = document.createElement('div');
+        pin.className = 'art-pin';
+        pin.innerHTML = `
+          <div class="pin-pill" style="background:${meta.pinBg}">
+            <span class="pin-code">${art.code}</span>
+            <span>${art.title}</span>
+          </div>
+          <div class="pin-stem"></div>
+          <div class="pin-dot-wrap">
+            <div class="pin-pulse"></div>
+            <div class="pin-core"></div>
+          </div>
+        `;
+        pin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectArtwork(art.id, true);
+        });
+        container.appendChild(pin);
+        artworkPins.set(art.id, {
+          el: pin,
+          worldPos: new THREE.Vector3(art.pos.x, art.pos.y + 2.1, art.pos.z)
+        });
+      });
+    }
+
+    function updateProjectedOverlays() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const proj = new THREE.Vector3();
+
+      geoLabelElements.forEach(({ el, pos }) => {
+        proj.copy(pos).project(camera);
+        if (proj.z > 1) {
+          el.style.opacity = '0';
+        } else {
+          const x = (proj.x * 0.5 + 0.5) * w;
+          const y = (-proj.y * 0.5 + 0.5) * h;
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          el.style.opacity = '1';
+        }
+      });
+
+      ARTWORKS.forEach((art) => {
+        const item = artworkPins.get(art.id);
+        if (!item) return;
+        const visibleByTheme = currentFilter === 'all' || art.theme === currentFilter;
+        if (!visibleByTheme) {
+          item.el.style.display = 'none';
+          return;
+        }
+        item.el.style.display = 'flex';
+        item.el.classList.toggle('active', art.id === selectedArtworkId);
+
+        proj.copy(item.worldPos).project(camera);
+        if (proj.z > 1) {
+          item.el.style.opacity = '0';
+        } else {
+          const x = (proj.x * 0.5 + 0.5) * w;
+          const y = (-proj.y * 0.5 + 0.5) * h;
+          elLeftTop(item.el, x, y);
+        }
+      });
+    }
+
+    function elLeftTop(el, x, y) {
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.opacity = '1';
+    }
+
+    /**
+     * =========================================================================
+     * 6. 主題篩選、作品點擊介紹卡片與圖檔對應
+     * =========================================================================
+     */
+    function filterTheme(theme) {
+      currentFilter = theme;
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.theme === theme);
+      });
+
+      ARTWORKS.forEach((art) => {
+        const meshGroup = artworkMeshes.get(art.id);
+        if (meshGroup) {
+          meshGroup.visible = theme === 'all' || art.theme === theme;
+        }
+      });
+
+      if (selectedArtworkId) {
+        const selArt = ARTWORKS.find((a) => a.id === selectedArtworkId);
+        if (selArt && theme !== 'all' && selArt.theme !== theme) {
+          closeDetailCard();
+        }
+      }
+    }
+
+    function selectArtwork(id, flyCamera = true) {
+      const art = ARTWORKS.find((a) => a.id === id);
+      if (!art) return;
+
+      selectedArtworkId = id;
+      const meta = THEME_META[art.theme];
+
+      document.getElementById('card-accent-bar').style.background = meta.gradient;
+      const themeBadge = document.getElementById('card-theme-badge');
+      themeBadge.textContent = `${meta.dot} ${meta.name}`;
+      themeBadge.style.background = meta.badgeBg;
+      themeBadge.style.color = meta.badgeText;
+
+      document.getElementById('card-title').textContent = `${art.code} ${art.title}`;
+      document.getElementById('card-location').textContent = art.location;
+      document.getElementById('card-description').textContent = art.description;
+      document.getElementById('card-index-indicator').textContent = `${art.code} / 10`;
+
+      loadArtworkPreviewImage(art);
+      document.getElementById('detail-card').classList.add('open');
+
+      if (flyCamera) {
+        controlsFlyTarget = new THREE.Vector3(art.pos.x, art.pos.y + 1, art.pos.z);
+        cameraFlyTarget = new THREE.Vector3(
+          art.pos.x + art.camOffset.x,
+          art.pos.y + art.camOffset.y,
+          art.pos.z + art.camOffset.z
+        );
+      }
+    }
+
+    function closeDetailCard() {
+      document.getElementById('detail-card').classList.remove('open');
+      selectedArtworkId = null;
+    }
+
+    function stepArtwork(delta) {
+      const currentIdx = ARTWORKS.findIndex((a) => a.id === selectedArtworkId);
+      const nextIdx = currentIdx === -1 ? 0 : (currentIdx + delta + ARTWORKS.length) % ARTWORKS.length;
+      selectArtwork(ARTWORKS[nextIdx].id, true);
+    }
+
+    function loadArtworkPreviewImage(art) {
+      const imgEl = document.getElementById('card-real-img');
+      const svgBox = document.getElementById('card-svg-fallback');
+      const hintBadge = document.getElementById('fallback-hint-badge');
+
+      svgBox.innerHTML = buildArtworkFallbackSVG(art);
+
+      if (uploadedImageUrls.has(art.id)) {
+        imgEl.src = uploadedImageUrls.get(art.id);
+        imgEl.style.display = 'block';
+        svgBox.style.display = 'none';
+        hintBadge.style.display = 'none';
+        return;
+      }
+
+      imgEl.style.display = 'none';
+      svgBox.style.display = 'block';
+      hintBadge.style.display = 'block';
+
+      const testImg = new Image();
+      testImg.onload = () => {
+        if (selectedArtworkId === art.id) {
+          imgEl.src = testImg.src;
+          imgEl.style.display = 'block';
+          svgBox.style.display = 'none';
+          hintBadge.style.display = 'none';
+        }
+      };
+      testImg.onerror = () => {
+        if (art.altFileNames && art.altFileNames.length > 0) {
+          const altTest = new Image();
+          altTest.onload = () => {
+            if (selectedArtworkId === art.id) {
+              imgEl.src = altTest.src;
+              imgEl.style.display = 'block';
+              svgBox.style.display = 'none';
+              hintBadge.style.display = 'none';
+            }
+          };
+          altTest.src = art.altFileNames[0];
+        }
+      };
+      testImg.src = art.fileName;
+    }
+
+    function buildArtworkFallbackSVG(art) {
+      const palettes = {
+        water: ['#0c4a6e', '#0284c7', '#38bdf8'],
+        earth: ['#451a03', '#b45309', '#f59e0b'],
+        human: ['#4c0519', '#be123c', '#fb7185'],
+        future: ['#064e3b', '#059669', '#34d399']
+      };
+      const [c1, c2, c3] = palettes[art.theme];
+      return `
+        <svg viewBox="0 0 400 250" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg-${art.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="65%" stop-color="${c2}" />
+              <stop offset="100%" stop-color="${c3}" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="250" fill="url(#bg-${art.id})" />
+          <circle cx="320" cy="55" r="46" fill="rgba(255,255,255,0.12)" />
+          <path d="M0 190 Q100 165 200 190 T400 185 L400 250 L0 250 Z" fill="rgba(15,23,42,0.45)" />
+          <path d="M0 210 Q130 195 260 212 T400 205 L400 250 L0 250 Z" fill="rgba(15,23,42,0.72)" />
+          <text x="200" y="108" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="sans-serif">
+            ${art.code} ${art.title}
+          </text>
+          <text x="200" y="138" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="13" font-family="sans-serif">
+            ${art.location}
+          </text>
+        </svg>
+      `;
+    }
+
+    function handleSingleUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !selectedArtworkId) return;
+
+      const url = URL.createObjectURL(file);
+      uploadedImageUrls.set(selectedArtworkId, url);
+      const art = ARTWORKS.find((a) => a.id === selectedArtworkId);
+      if (art) {
+        loadArtworkPreviewImage(art);
+        showToast(`已載入圖檔「${file.name}」至 ${art.code} ${art.title}`);
+      }
+      event.target.value = '';
+    }
+
+    function resetOverviewCamera() {
+      controlsFlyTarget = new THREE.Vector3(-4, 1, 2);
+      cameraFlyTarget = new THREE.Vector3(-8, 66, 68);
+    }
+
+    function toggleDayNight() {
+      isNightMode = !isNightMode;
+      const btn = document.getElementById('btn-day-night');
+      const icon = document.getElementById('day-night-icon');
+      const label = document.getElementById('day-night-label');
+
+      if (isNightMode) {
+        btn.classList.add('active-mode');
+        icon.textContent = '🌙';
+        label.textContent = '黃昏點燈';
+        skyDome.material.map = createSkyDomeTexture(true);
+        skyDome.material.needsUpdate = true;
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.0036);
+        dirLight.color.setHex(0xfb923c);
+        dirLight.intensity = 0.52;
+        hemiLight.intensity = 0.38;
+        waterMesh.material.color.setHex(0x0369a1);
+        artworkMeshes.forEach((g) => {
+          if (g.userData.pointLight) g.userData.pointLight.intensity = 2.5;
+        });
+        showToast('已切換至「黃昏暖燈模式」，點亮全島公共藝術燈光');
+      } else {
+        btn.classList.remove('active-mode');
+        icon.textContent = '☀️';
+        label.textContent = '日間晴空';
+        skyDome.material.map = createSkyDomeTexture(false);
+        skyDome.material.needsUpdate = true;
+        scene.fog = new THREE.FogExp2(0xbae6fd, 0.0026);
+        dirLight.color.setHex(0xfffbeb);
+        dirLight.intensity = 1.28;
+        hemiLight.intensity = 0.78;
+        waterMesh.material.color.setHex(0x0ea5e9);
+        artworkMeshes.forEach((g) => {
+          if (g.userData.pointLight) g.userData.pointLight.intensity = 0.4;
+        });
+        showToast('已切換至「日間晴空模式」');
+      }
+    }
+
+    function onPointerMove(event) {
+      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const targets = Array.from(artworkMeshes.values()).filter((g) => g.visible);
+      const intersects = raycaster.intersectObjects(targets, true);
+
+      const tooltip = document.getElementById('hover-tooltip');
+      if (intersects.length > 0) {
+        const hitId = intersects[0].object.userData.artworkId;
+        const art = ARTWORKS.find((a) => a.id === hitId);
+        if (art) {
+          renderer.domElement.style.cursor = 'pointer';
+          tooltip.style.display = 'block';
+          tooltip.style.left = `${event.clientX + 14}px`;
+          tooltip.style.top = `${event.clientY + 14}px`;
+          tooltip.textContent = `${art.code} ${art.title}`;
+          return;
+        }
+      }
+
+      renderer.domElement.style.cursor = 'grab';
+      tooltip.style.display = 'none';
+    }
+
+    function onCanvasClick(event) {
+      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const targets = Array.from(artworkMeshes.values()).filter((g) => g.visible);
+      const intersects = raycaster.intersectObjects(targets, true);
+
+      if (intersects.length > 0) {
+        const hitId = intersects[0].object.userData.artworkId;
+        if (hitId) {
+          selectArtwork(hitId, true);
+        }
+      }
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._hideTimer);
+      el._hideTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3200);
+    }
+
+    /**
+     * =========================================================================
+     * 7. 主動畫迴圈
+     * =========================================================================
+     */
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      if (waterMesh) {
+        waterMesh.position.y = Math.sin(elapsed * 1.1) * 0.05;
+        if (waterMesh.material.map) {
+          waterMesh.material.map.offset.x = elapsed * 0.015;
+          waterMesh.material.map.offset.y = elapsed * 0.01;
+        }
+      }
+
+      animatedRings.forEach((r) => {
+        const wave = (Math.sin(elapsed * 2.2 + r.phase) + 1) * 0.5;
+        const s = 1.0 + wave * 0.25;
+        r.mesh.scale.set(s, s, 1);
+        r.mesh.material.opacity = 0.65 - wave * 0.4;
+      });
+
+      animatedBirds.forEach((b) => {
+        b.mesh.rotation.z = Math.sin(elapsed * 2.6 + b.phase) * 0.28;
+        b.mesh.rotation.y = Math.cos(elapsed * 1.4 + b.phase) * 0.2;
+      });
+
+      artworkMeshes.forEach((group, id) => {
+        const targetScale = id === selectedArtworkId ? 1.22 + Math.sin(elapsed * 4) * 0.06 : 1.0;
+        group.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.12);
+      });
+
+      if (cameraFlyTarget && controlsFlyTarget) {
+        camera.position.lerp(cameraFlyTarget, 0.07);
+        controls.target.lerp(controlsFlyTarget, 0.09);
+        if (
+          camera.position.distanceTo(cameraFlyTarget) < 0.25 &&
+          controls.target.distanceTo(controlsFlyTarget) < 0.25
+        ) {
+          cameraFlyTarget = null;
+          controlsFlyTarget = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      updateProjectedOverlays();
+    }
+
+    window.onload = function () {
+      initScene();
+      animate();
+    };
+  </script>
 </body>
 </html>
