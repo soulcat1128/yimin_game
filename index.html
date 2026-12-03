@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>社子島公共藝術規劃｜島生・生生不息（ISLAND OF LIFE）3D 互動地圖</title>
+  <title>社子島公共藝術規劃｜島生（ISLAND OF LIFE）3D 互動地圖</title>
   <!-- Three.js r128 & OrbitControls -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -358,16 +358,6 @@
       border-radius: 99px;
     }
 
-    .filename-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      font-weight: 700;
-      background: #0f172a;
-      color: #38bdf8;
-      padding: 3px 8px;
-      border-radius: 99px;
-    }
-
     #card-title {
       font-size: 18px;
       font-weight: 900;
@@ -437,29 +427,6 @@
       height: 100%;
     }
 
-    .preview-file-chip {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #f8fafc;
-      font-family: monospace;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .green-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #34d399;
-    }
-
     #fallback-hint-badge {
       position: absolute;
       top: 10px;
@@ -470,26 +437,6 @@
       font-weight: 800;
       padding: 4px 8px;
       border-radius: 8px;
-    }
-
-    .upload-single-btn {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      background: rgba(255, 255, 255, 0.95);
-      color: #0f172a;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .upload-single-btn:hover {
-      background: #ffffff;
     }
 
     .desc-panel {
@@ -510,42 +457,10 @@
       color: #64748b;
       letter-spacing: 0.04em;
     }
-    #card-site-status {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: #e2e8f0;
-      color: #334155;
-    }
     #card-description {
       font-size: 13.5px;
       line-height: 1.65;
       color: #334155;
-    }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .meta-box {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px 11px;
-    }
-    .meta-title {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #64748b;
-      margin-bottom: 3px;
-    }
-    .meta-val {
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-      line-height: 1.4;
     }
 
     .card-footer {
@@ -644,16 +559,15 @@
     <div class="brand-card glass-dark">
       <div class="brand-badge">🏝️</div>
       <div class="brand-title">
-        <h1>社子島公共藝術規劃｜島生・生生不息</h1>
+        <h1>社子島公共藝術規劃｜島生（ISLAND OF LIFE）</h1>
         <p>ISLAND OF LIFE 3D 實境地理模擬地圖（上北下南・左西右東）｜文發四 112A50015 陳依敏</p>
       </div>
     </div>
 
     <div class="top-controls">
       <div class="top-filter-group glass-dark">
-        <button class="theme-btn active" data-theme="all" onclick="filterTheme('all')">全部 (10)</button>
+        <button class="theme-btn active" data-theme="all" onclick="filterTheme('all')">全部 (9)</button>
         <button class="theme-btn" data-theme="water" onclick="filterTheme('water')">🔵 水之島</button>
-        <button class="theme-btn" data-theme="earth" onclick="filterTheme('earth')">🟤 土之島</button>
         <button class="theme-btn" data-theme="human" onclick="filterTheme('human')">🔴 人之島</button>
         <button class="theme-btn" data-theme="future" onclick="filterTheme('future')">🟢 未來之島</button>
       </div>
@@ -672,10 +586,10 @@
     <div class="card-header">
       <div>
         <div class="badge-row">
-          <span id="card-theme-badge" class="theme-tag">🔵 一、水之島：與水共生</span>
+          <span id="card-theme-badge" class="theme-tag">🔵 水之島：與水共生</span>
+          <span id="card-file-badge" class="filename-tag">1.jpg</span>
         </div>
-        <h2 id="card-title">01《雙河之心》</h2>
-        <div class="card-location-line">
+        <h2 id="card-title">01 《雙河之心》</h2>
           <span>📍</span>
           <span id="card-location">社子島島頭公園觀景空間</span>
         </div>
@@ -687,7 +601,6 @@
       <div class="preview-frame">
         <img id="card-real-img" alt="作品對應圖片" />
         <div id="card-svg-fallback"></div>
-
         <div id="fallback-hint-badge">概念示意圖</div>
       </div>
 
@@ -701,7 +614,7 @@
 
     <div class="card-footer">
       <button class="nav-step-btn" onclick="stepArtwork(-1)">← 上一件</button>
-      <span id="card-index-indicator" style="font-size:12px;font-weight:800;color:#475569;">01 / 10</span>
+      <span id="card-index-indicator" style="font-size:12px;font-weight:800;color:#475569;">01 / 09</span>
       <button class="nav-step-btn" onclick="stepArtwork(1)">下一件 →</button>
     </div>
   </section>
@@ -709,41 +622,32 @@
   <script>
     /**
      * =========================================================================
-     * 1. 社子島 10 座公共藝術作品完整資料庫（完全依照原始 Word 規劃說明文字）
+     * 1. 社子島 9 座公共藝術作品完整資料庫（依據更新後 nn1.docx 規劃內容）
      *    座標系：上北 (-Z) / 下南 (+Z) / 左西 (-X) / 右東 (+X)
      * =========================================================================
      */
     const THEME_META = {
       water: {
         dot: '🔵',
-        name: '一、水之島：與水共生',
+        name: '水之島：與水共生',
         colorHex: 0x0ea5e9,
         badgeBg: '#e0f2fe',
         badgeText: '#0369a1',
         gradient: 'linear-gradient(90deg, #0284c7, #06b6d4)',
         pinBg: 'rgba(2, 132, 199, 0.94)'
       },
-      earth: {
-        dot: '🟤',
-        name: '二、土之島：土地的生命力',
-        colorHex: 0xb45309,
-        badgeBg: '#fef3c7',
-        badgeText: '#92400e',
-        gradient: 'linear-gradient(90deg, #b45309, #d97706)',
-        pinBg: 'rgba(146, 64, 14, 0.94)'
-      },
       human: {
         dot: '🔴',
-        name: '三、人之島：聚落的記憶',
+        name: '人之島：生活與土地的記憶',
         colorHex: 0xe11d48,
         badgeBg: '#ffe4e6',
         badgeText: '#be123c',
-        gradient: 'linear-gradient(90deg, #e11d48, #f43f5e)',
+        gradient: 'linear-gradient(90deg, #e11d48, #f97316)',
         pinBg: 'rgba(190, 18, 60, 0.94)'
       },
       future: {
         dot: '🟢',
-        name: '四、未來之島：共同想像家園',
+        name: '未來之島：共同想像家園',
         colorHex: 0x10b981,
         badgeBg: '#d1fae5',
         badgeText: '#065f46',
@@ -804,42 +708,30 @@
       {
         id: 5,
         code: '05',
-        title: '《島嶼菜園》',
-        theme: 'earth',
-        fileName: '5.jpg',
-        altFileNames: ['5.png'],
-        location: '島內既有農田',
-        description: '整合菜畦、棚架、灌溉水路及休憩座椅，打造兼具藝術美感、實際耕作及食農教育功能的社區農園。',
-        pos: { x: -13, y: 1.1, z: -9 },
-        camOffset: { x: -12, y: 13, z: 14 }
-      },
-      {
-        id: 6,
-        code: '06',
         title: '《農具與生活》',
-        theme: 'earth',
+        theme: 'human',
         fileName: '6.jpg',
-        altFileNames: ['6.png'],
+        altFileNames: ['6.png', '5.jpg', '5.png'],
         location: '農田旁休憩空間',
         description: '將農具重新組合，轉化為座椅、扶手及休憩設施，保留農耕生活的記憶。',
         pos: { x: -8, y: 1.1, z: -4 },
         camOffset: { x: -10, y: 12, z: 14 }
       },
       {
-        id: 7,
-        code: '07',
+        id: 6,
+        code: '06',
         title: '《島上的家》',
         theme: 'human',
         fileName: '7.jpg',
-        altFileNames: ['7.png'],
+        altFileNames: ['7.png', '6.jpg', '6.png'],
         location: '島內傳統老屋聚落',
         description: '保留或轉化老屋結構，結合舊門牌、老照片、生活物件及語音導覽，打造可走入、可閱讀的地方記憶空間。',
         pos: { x: -15, y: 1.1, z: 0 },
         camOffset: { x: -10, y: 12, z: 14 }
       },
       {
-        id: 8,
-        code: '08',
+        id: 7,
+        code: '07',
         title: '《信仰的路徑》',
         theme: 'human',
         fileName: '8.png',
@@ -850,20 +742,20 @@
         camOffset: { x: 10, y: 12, z: 15 }
       },
       {
-        id: 9,
-        code: '09',
+        id: 8,
+        code: '08',
         title: '《未來的家園》',
         theme: 'future',
         fileName: '9.jpg',
-        altFileNames: ['9.png'],
+        altFileNames: ['9.png', '7.jpg', '7.png'],
         location: '富安國小周邊社區開放空間',
         description: '以鏤空結構搭配彩色玻璃構築棚架，陽光穿透後在地面投射出繽紛光影，象徵對美好未來的期盼。棚下設置座椅，作為居民休憩與交流的場所。',
         pos: { x: -2.5, y: 1.15, z: 3.2 },
         camOffset: { x: 12, y: 13, z: 16 }
       },
       {
-        id: 10,
-        code: '10',
+        id: 9,
+        code: '09',
         title: '《共創牆》',
         theme: 'future',
         fileName: '10.png',
@@ -875,10 +767,10 @@
       }
     ];
 
-    // 精簡且準確之社子島真實地標（已移除延平北路七段、台北海洋科大；精準校準坤天亭、富安國小、福安國中相對位置）
+    // 社子島真實地理與地標標示
     const GEO_LANDMARKS = [
       { text: '淡 水 河', type: 'river', pos: { x: -28, y: 0.4, z: 16 } },
-      { text: '基 隆 河', type: 'river', pos: { x: 0, y: 0.4, z: -28 } },
+      { text: '基 隆 河', type: 'river', pos: { x: 4, y: 0.4, z: -37.5 } },
       { text: '社子島島頭觀景平台', type: 'spot', pos: { x: -49, y: 1.5, z: -16 } },
       { text: '善水亭', type: 'spot', pos: { x: -16, y: 1.5, z: -15 } },
       { text: '社子島濕地解說小築', type: 'spot', pos: { x: 16, y: 1.5, z: -25 } },
@@ -1205,6 +1097,16 @@
       shoreMesh.position.set(-0.5, 0.16, -0.3);
       scene.add(shoreMesh);
 
+      // 島內自然農田地景區塊（作為《農具與生活》旁農田意象背景）
+      const farmField = new THREE.Mesh(
+        new THREE.BoxGeometry(5.5, 0.08, 4.2),
+        new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.9 })
+      );
+      farmField.position.set(-12.5, 1.08, -8.5);
+      farmField.rotation.y = -0.22;
+      farmField.receiveShadow = true;
+      scene.add(farmField);
+
       // 4. 島上主要道路網
       const roadMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
       const buildRoadPath = (pts, width) => {
@@ -1228,7 +1130,7 @@
       buildRoadPath([[-44, -10], [-26, 0.5], [-6, 7.5], [14, 15], [30, 27]], 0.58);
       buildRoadPath([[-43, -12.5], [-20, -14.5], [5, -21], [24, -22], [37, -14]], 0.55);
 
-      // 5. 島頭公園圓形觀景平台（收納於島頭陸地內不凸出）
+      // 5. 島頭公園圓形觀景平台
       const headlandPlaza = new THREE.Mesh(
         new THREE.CylinderGeometry(2.0, 2.15, 0.14, 32),
         new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 })
@@ -1237,7 +1139,7 @@
       headlandPlaza.receiveShadow = true;
       scene.add(headlandPlaza);
 
-      // 6. 北側基隆河濕地生態綠帶（貼合弧線無尖角突起）
+      // 6. 北側基隆河濕地生態綠帶
       const wetlandShape = new THREE.Shape();
       wetlandShape.moveTo(-16, -15.5);
       wetlandShape.quadraticCurveTo(0, -19.5, 12, -23.5);
@@ -1256,11 +1158,10 @@
       wetlandZone.receiveShadow = true;
       scene.add(wetlandZone);
 
-      // 7. 坤天亭傳統台灣廟宇建築（重簷歇山飛簷、屋脊寶塔與紅燈籠）
+      // 7. 坤天亭傳統台灣廟宇建築
       const templeGroup = new THREE.Group();
       templeGroup.position.set(3.5, 1.05, -4.4);
 
-      // 花崗岩台基與階梯
       const templeBase = new THREE.Mesh(
         new THREE.BoxGeometry(3.5, 0.28, 2.9),
         new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 })
@@ -1276,7 +1177,6 @@
       templeSteps.position.set(0, 0.08, 1.55);
       templeGroup.add(templeSteps);
 
-      // 朱紅正殿牆體
       const templeBody = new THREE.Mesh(
         new THREE.BoxGeometry(2.6, 1.15, 2.0),
         new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.65 })
@@ -1285,7 +1185,6 @@
       templeBody.castShadow = true;
       templeGroup.add(templeBody);
 
-      // 廟門金框與深紅大門
       const gateFrame = new THREE.Mesh(
         new THREE.BoxGeometry(0.95, 0.85, 0.12),
         new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.4, roughness: 0.35 })
@@ -1300,7 +1199,6 @@
       gateDoor.position.set(0, 0.66, 1.02);
       templeGroup.add(gateDoor);
 
-      // 前廊四根朱紅龍柱與金色柱礎
       const pillarMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
       const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.48, roughness: 0.32 });
       [-1.08, -0.45, 0.45, 1.08].forEach((px) => {
@@ -1314,7 +1212,6 @@
         templeGroup.add(base);
       });
 
-      // 第一層金瓦大屋簷（帶上翹飛簷四角）
       const lowerRoof = new THREE.Mesh(
         new THREE.ConeGeometry(2.35, 0.65, 4),
         goldMat
@@ -1325,7 +1222,6 @@
       lowerRoof.castShadow = true;
       templeGroup.add(lowerRoof);
 
-      // 四角燕尾飛簷挑起
       [
         [-1.55, 1.56, 1.25, 0.45],
         [1.55, 1.56, 1.25, -0.45],
@@ -1339,7 +1235,6 @@
         templeGroup.add(eave);
       });
 
-      // 第二層重簷歇山殿頂
       const upperBody = new THREE.Mesh(
         new THREE.BoxGeometry(1.75, 0.42, 1.3),
         new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 })
@@ -1357,7 +1252,6 @@
       upperRoof.castShadow = true;
       templeGroup.add(upperRoof);
 
-      // 正脊與中央寶塔葫蘆頂
       const ridge = new THREE.Mesh(
         new THREE.BoxGeometry(1.45, 0.14, 0.16),
         new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.5, roughness: 0.3 })
@@ -1372,7 +1266,6 @@
       pagoda.position.set(0, 2.86, 0.08);
       templeGroup.add(pagoda);
 
-      // 廟前左右兩盞發光紅燈籠
       const lanternMat = new THREE.MeshStandardMaterial({
         color: 0xef4444,
         emissive: 0xdc2626,
@@ -1387,7 +1280,7 @@
 
       scene.add(templeGroup);
 
-      // 8. 坤天亭西南側「臺北市士林區富安國小」與周邊社區開放空間（#09 未來的家園 & #10 共創牆）
+      // 8. 富安國小與周邊社區開放空間（#08 未來的家園 & #09 共創牆）
       const schoolPark = new THREE.Mesh(
         new THREE.BoxGeometry(10.5, 0.14, 6.8),
         new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.82 })
@@ -1455,7 +1348,7 @@
         scene.add(roof);
       });
 
-      // 10. 東北側跨基隆河「社子大橋」（平順跨河橋面與引道，無尖錐突起）
+      // 10. 東北側跨基隆河「社子大橋」
       const bridgeGroup = new THREE.Group();
       const bridgeStart = new THREE.Vector3(36, 2.2, -16);
       const bridgeEnd = new THREE.Vector3(60, 2.2, -51);
@@ -1495,9 +1388,9 @@
       northRamp.rotation.y = bridgeAngle;
       northRamp.rotation.x = -0.18;
       bridgeGroup.add(northRamp);
+      scene.add(bridgeGroup);
 
-      const pierMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.65 });
-      // 11. 島上層次樹林與濕地紅樹林（修長主幹＋立體三層分層圓錐樹冠，呈現自然森林感）
+      // 11. 島上層次樹林與濕地紅樹林
       const treePositions = [
         [-42, -11], [-36, -12.5], [-28, -13.5], [-18, -14], [-12, -15.5], [-4, -16.5],
         [2, -17.5], [10, -20.5], [15, -21], [22, -20.5], [27, -18],
@@ -1513,13 +1406,11 @@
         treeGroup.position.set(tx, 1.05, tz);
         treeGroup.scale.set(scale, scale, scale);
 
-        // 修長穩固的主樹幹
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 1.05, 8), trunkMat);
         trunk.position.y = 0.52;
         trunk.castShadow = true;
         treeGroup.add(trunk);
 
-        // 三層錯落有致的立體圓錐樹冠，呈現自然樹形
         const crownMat = new THREE.MeshStandardMaterial({
           color: foliageColors[idx % foliageColors.length],
           roughness: 0.85
@@ -1548,7 +1439,7 @@
 
     /**
      * =========================================================================
-     * 4. 為 10 座公共藝術作品建構專屬 3D 雕塑模型
+     * 4. 為 9 座公共藝術作品建構專屬 3D 雕塑模型
      * =========================================================================
      */
     function buildArtwork3DModels() {
@@ -1658,7 +1549,6 @@
           const pathGroup = new THREE.Group();
           pathGroup.rotation.y = -0.35;
 
-          // 紅磚與青釉陶磚交錯鋪面（呼應 4.jpg 意象）
           const brickMat = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.85 });
           const glazesMat = new THREE.MeshStandardMaterial({ color: 0x5eead4, roughness: 0.45, metalness: 0.25 });
           const trailBase = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.1, 1.3), brickMat);
@@ -1672,7 +1562,6 @@
             pathGroup.add(tile);
           }
 
-          // 步道兩側木樁與欄杆
           const postMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
           [-1.2, 0, 1.2].forEach((px) => {
             const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.55, 8), postMat);
@@ -1684,7 +1573,6 @@
           rail.position.set(0, 0.6, -0.58);
           pathGroup.add(rail);
 
-          // 步道旁小螃蟹造型（僅保留圓潤甲殼、雙眼與步足，不加任何大螯）
           const buildSmallCrab = (cx, cz, scale, rotY) => {
             const crab = new THREE.Group();
             crab.position.set(cx, 0.24, cz);
@@ -1708,7 +1596,6 @@
               crab.add(eye);
             });
 
-            // 左右各三隻細步足（無大螯）
             const legMat = new THREE.MeshStandardMaterial({ color: 0x115e59, roughness: 0.6 });
             [-0.06, 0, 0.06].forEach((lz) => {
               for (const side of [-1, 1]) {
@@ -1725,7 +1612,6 @@
           buildSmallCrab(-0.35, 0.35, 0.95, 0.35);
           buildSmallCrab(0.55, -0.28, 0.82, -0.5);
 
-          // 步道旁濕地水草與蘆葦叢點綴
           const reedMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
           [
             [-1.1, 0.55], [-0.85, 0.62], [0.95, 0.56], [1.2, 0.48]
@@ -1741,25 +1627,7 @@
 
           group.add(pathGroup);
         } else if (art.id === 5) {
-          // 05《島嶼菜園》
-          for (let r = -1; r <= 1; r += 2) {
-            const bed = new THREE.Mesh(
-              new THREE.BoxGeometry(1.8, 0.35, 0.7),
-              new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
-            );
-            bed.position.set(0, 0.25, r * 0.55);
-            bed.castShadow = true;
-            group.add(bed);
-
-            const greens = new THREE.Mesh(
-              new THREE.BoxGeometry(1.65, 0.16, 0.56),
-              new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 })
-            );
-            greens.position.set(0, 0.46, r * 0.55);
-            group.add(greens);
-          }
-        } else if (art.id === 6) {
-          // 06《農具與生活》
+          // 05《農具與生活》（原 06）
           const cartBody = new THREE.Mesh(
             new THREE.BoxGeometry(1.5, 0.42, 0.85),
             new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.75 })
@@ -1777,8 +1645,8 @@
             wheel.castShadow = true;
             group.add(wheel);
           }
-        } else if (art.id === 7) {
-          // 07《島上的家》
+        } else if (art.id === 6) {
+          // 06《島上的家》（原 07）
           const brickHouse = new THREE.Mesh(
             new THREE.BoxGeometry(1.8, 1.35, 1.35),
             new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.82 })
@@ -1795,8 +1663,8 @@
           roof.rotation.y = Math.PI / 4;
           roof.castShadow = true;
           group.add(roof);
-        } else if (art.id === 8) {
-          // 08《信仰的路徑》：廟埕地面發光遶境銅嵌文化路徑（不遮擋坤天亭廟門）
+        } else if (art.id === 7) {
+          // 07《信仰的路徑》（原 08）
           const pathStrip = new THREE.Mesh(
             new THREE.BoxGeometry(2.6, 0.06, 0.65),
             new THREE.MeshStandardMaterial({
@@ -1809,8 +1677,8 @@
           pathStrip.position.set(0, 0.12, 0.25);
           pathStrip.receiveShadow = true;
           group.add(pathStrip);
-        } else if (art.id === 9) {
-          // 09《未來的家園》
+        } else if (art.id === 8) {
+          // 08《未來的家園》（原 09）
           const dome = new THREE.Mesh(
             new THREE.SphereGeometry(1.45, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
             new THREE.MeshStandardMaterial({
@@ -1832,8 +1700,8 @@
           );
           ribCage.position.y = 0.15;
           group.add(ribCage);
-        } else if (art.id === 10) {
-          // 10《共創牆》
+        } else if (art.id === 9) {
+          // 09《共創牆》（原 10）
           const curveWall = new THREE.Mesh(
             new THREE.BoxGeometry(2.4, 1.3, 0.25),
             new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65 })
@@ -1875,7 +1743,7 @@
 
     /**
      * =========================================================================
-     * 5. 3D 空間投影地標與 10 座作品圖釘 DOM
+     * 5. 3D 空間投影地標與 9 座作品圖釘 DOM
      * =========================================================================
      */
     function createGeoLabelsDOM() {
@@ -2012,7 +1880,7 @@
       document.getElementById('card-title').textContent = `${art.code} ${art.title}`;
       document.getElementById('card-location').textContent = art.location;
       document.getElementById('card-description').textContent = art.description;
-      document.getElementById('card-index-indicator').textContent = `${art.code} / 10`;
+      document.getElementById('card-index-indicator').textContent = `${art.code} / 09`;
 
       loadArtworkPreviewImage(art);
       document.getElementById('detail-card').classList.add('open');
@@ -2057,36 +1925,33 @@
       svgBox.style.display = 'block';
       hintBadge.style.display = 'block';
 
-      const testImg = new Image();
-      testImg.onload = () => {
-        if (selectedArtworkId === art.id) {
-          imgEl.src = testImg.src;
-          imgEl.style.display = 'block';
-          svgBox.style.display = 'none';
-          hintBadge.style.display = 'none';
-        }
+      const candidates = [art.fileName, ...(art.altFileNames || [])];
+      let attemptIdx = 0;
+
+      const tryNextCandidate = () => {
+        if (attemptIdx >= candidates.length) return;
+        const candidateSrc = candidates[attemptIdx++];
+        const testImg = new Image();
+        testImg.onload = () => {
+          if (selectedArtworkId === art.id) {
+            imgEl.src = testImg.src;
+            imgEl.style.display = 'block';
+            svgBox.style.display = 'none';
+            hintBadge.style.display = 'none';
+          }
+        };
+        testImg.onerror = () => {
+          tryNextCandidate();
+        };
+        testImg.src = candidateSrc;
       };
-      testImg.onerror = () => {
-        if (art.altFileNames && art.altFileNames.length > 0) {
-          const altTest = new Image();
-          altTest.onload = () => {
-            if (selectedArtworkId === art.id) {
-              imgEl.src = altTest.src;
-              imgEl.style.display = 'block';
-              svgBox.style.display = 'none';
-              hintBadge.style.display = 'none';
-            }
-          };
-          altTest.src = art.altFileNames[0];
-        }
-      };
-      testImg.src = art.fileName;
+
+      tryNextCandidate();
     }
 
     function buildArtworkFallbackSVG(art) {
       const palettes = {
         water: ['#0c4a6e', '#0284c7', '#38bdf8'],
-        earth: ['#451a03', '#b45309', '#f59e0b'],
         human: ['#4c0519', '#be123c', '#fb7185'],
         future: ['#064e3b', '#059669', '#34d399']
       };
@@ -2112,20 +1977,6 @@
           </text>
         </svg>
       `;
-    }
-
-    function handleSingleUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file || !selectedArtworkId) return;
-
-      const url = URL.createObjectURL(file);
-      uploadedImageUrls.set(selectedArtworkId, url);
-      const art = ARTWORKS.find((a) => a.id === selectedArtworkId);
-      if (art) {
-        loadArtworkPreviewImage(art);
-        showToast(`已載入圖檔「${file.name}」至 ${art.code} ${art.title}`);
-      }
-      event.target.value = '';
     }
 
     function resetOverviewCamera() {
